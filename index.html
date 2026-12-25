@@ -2699,12 +2699,12 @@ html.pg-locked #tasksPinInput,html.pg-locked #recoveryUnlockInput{opacity:.5;cur
    bar, which stays put for as long as the app is open. */
 body.float-search .modal-search-toggle:not(.ks-toggle),
 body.float-search #eventsViewerSearchToggle{display:none!important}
-body.float-search :is(#photoModal,#webAppModal,#filesModal,#settingsModal,#historyModal,#bookmarksModal,#rssModal,#tasksModal,#infoModal) .search-bar-wrapper{display:none!important}
+body.float-search :is(#photoModal,#webAppModal,#filesModal,#settingsModal,#historyModal,#bookmarksModal,#rssModal,#tasksModal,#infoModal,#machinesModal) .search-bar-wrapper{display:none!important}
 .floating-search-bar.docked .fs-close{display:none}
 /* Room for the bar so it never sits on the app's own title. */
-body.fs-docked :is(#photoModal,#webAppModal,#filesModal,#settingsModal,#historyModal,#bookmarksModal,#rssModal,#tasksModal,#infoModal).active .modal-content-area{padding-top:116px}
+body.fs-docked :is(#photoModal,#webAppModal,#filesModal,#settingsModal,#historyModal,#bookmarksModal,#rssModal,#tasksModal,#infoModal,#machinesModal).active .modal-content-area{padding-top:116px}
 @media(min-width:760px){
-  body.fs-docked :is(#photoModal,#webAppModal,#filesModal,#settingsModal,#historyModal,#bookmarksModal,#rssModal,#tasksModal,#infoModal).active .modal-content-area{padding-top:64px}
+  body.fs-docked :is(#photoModal,#webAppModal,#filesModal,#settingsModal,#historyModal,#bookmarksModal,#rssModal,#tasksModal,#infoModal,#machinesModal).active .modal-content-area{padding-top:64px}
 }
 body.float-search .ev-viewer-searchrow{position:sticky;top:8px;z-index:20;padding:6px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-bd);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -3315,6 +3315,7 @@ body.float-search .ev-viewer-searchrow{position:sticky;top:8px;z-index:20;paddin
         <div class="widget-checkbox"><input type="checkbox" id="lockClock"><label for="lockClock">Lock Clock</label></div>
         <div class="widget-checkbox"><input type="checkbox" id="lockInfo"><label for="lockInfo">Lock InfoBase</label></div>
         <div class="widget-checkbox"><input type="checkbox" id="lockEditors"><label for="lockEditors">Lock Editors</label></div>
+        <div class="widget-checkbox"><input type="checkbox" id="lockMachines"><label for="lockMachines">Lock Machines</label></div>
         <div class="inactivity-hint">A locked Editors app still opens a file you open from Files — Files is already unlocked — but only that file. The app itself, with its recent list, needs the password.</div>
         <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn-primary" onclick="showChangePasswordDialog()">Change Password</button>
@@ -4846,6 +4847,83 @@ body.float-search .ev-viewer-searchrow{position:sticky;top:8px;z-index:20;paddin
     </div>
   </div>
 </div>
+<!-- ═══ Machines — the VM runner ═══ -->
+<div class="modal-overlay" id="machinesModal">
+  <button class="close-btn" onclick="closeModal('machinesModal')" aria-label="Close Machines">&times;</button>
+  <button class="modal-search-toggle" onclick="toggleModalSearch('machinesModal')" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+  <div class="modal-content-area">
+    <div class="modal-header"><h2>Machines</h2></div>
+    <div class="password-screen" id="vmPasswordScreen">
+      <div class="pw-title">Machines</div>
+      <div class="pw-sub">Enter Password</div>
+      <input type="password" class="password-input" id="vmPasswordInput" placeholder="Password" onkeydown="if(event.key==='Enter')verifyPassword('machinesModal')">
+      <div class="pw-btns">
+        <button onclick="verifyPassword('machinesModal')">Verify</button>
+        <button onclick="authenticatePasskey('machinesModal')">Use Passkey</button>
+      </div>
+    </div>
+    <div id="vmContent">
+      <div class="media-searchrow">
+        <div class="search-bar-wrapper"><input type="text" class="search-input" id="vmSearchInput" placeholder="Search machines..." autocomplete="off"></div>
+        <button type="button" class="files-icon-btn" id="vmMoreListBtn" title="More" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+      </div>
+      <div class="media-dockrow">
+        <div class="files-actions media-dock">
+          <button type="button" class="files-icon-btn" id="vmSortBtn" title="Sort" aria-label="Sort"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg></button>
+          <button type="button" class="files-icon-btn" id="vmSelectBtn" title="Select" aria-label="Select"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span id="vmSelCount" hidden></span></button>
+          <button type="button" class="files-icon-btn" id="vmStartBtn" title="Start" aria-label="Start" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+          <button type="button" class="files-icon-btn" id="vmStopBtn" title="Switch off" aria-label="Switch off" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-11.42-5.42L6.17 5.17A9 9 0 1 0 21 12c0-2.74-1.23-5.18-3.17-6.83z"/></svg></button>
+          <button type="button" class="files-icon-btn" id="vmDupBtn" title="Duplicate" aria-label="Duplicate" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
+          <button type="button" class="files-icon-btn" id="vmEditBtn" title="Edit" aria-label="Edit" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+          <button type="button" class="files-icon-btn btn-danger" id="vmDelBtn" title="Delete" aria-label="Delete" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+          <button type="button" class="files-icon-btn" id="vmCancelBtn" title="Deselect" aria-label="Deselect" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+        </div>
+        <button type="button" class="files-icon-btn media-add" id="vmAddBtn" title="Add a machine" aria-label="Add a machine"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+      </div>
+      <div id="vmList"></div>
+    </div>
+  </div>
+  <!-- A machine's screen. Outside the content so that locking covers it without tearing the screen down. -->
+  <div id="vmRun" hidden data-lock-keep>
+    <div class="vm-bar">
+      <button type="button" id="vmBackBtn" title="Back to the list" aria-label="Back to the list"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+      <div class="vm-head"><b id="vmTitle"></b><small id="vmState"></small></div>
+      <button type="button" id="vmPauseBtn" title="Pause" aria-label="Pause or resume"></button>
+      <button type="button" id="vmKbdBtn" title="Keyboard" aria-label="Keyboard"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg></button>
+      <button type="button" id="vmFullBtn" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+      <button type="button" id="vmMoreBtn" title="More" aria-label="Machine menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+      <button type="button" id="vmPowerBtn" title="Switch off" aria-label="Switch off"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-11.42-5.42L6.17 5.17A9 9 0 1 0 21 12c0-2.74-1.23-5.18-3.17-6.83z"/></svg></button>
+    </div>
+    <div id="vmTabs" hidden></div>
+    <div id="vmStage" tabindex="0" aria-label="Machine screen"></div>
+    <div id="vmKbd" hidden></div>
+  </div>
+</div>
+<div class="popup-overlay" id="vmEditPopup">
+  <div class="popup-box">
+    <button type="button" class="close-btn" id="vmeClose" aria-label="Close">&times;</button>
+    <h3 id="vmeTitle">Machine</h3>
+    <label class="vme-l">Name<input type="text" id="vmeName" autocomplete="off" maxlength="80"></label>
+    <div class="vme-grid">
+      <label class="vme-l">System<select id="vmeOs"></select></label>
+      <label class="vme-l">Memory<select id="vmeRam"></select></label>
+      <label class="vme-l">Video memory<select id="vmeVram"></select></label>
+      <label class="vme-l">Boot order<select id="vmeBoot"></select></label>
+    </div>
+    <div id="vmeSlots"></div>
+    <label class="vme-c"><input type="checkbox" id="vmeKeep"> Keep disk changes</label>
+    <label class="vme-c"><input type="checkbox" id="vmeSound"> Sound</label>
+    <details id="vmeAdv">
+      <summary>Advanced</summary>
+      <div id="vmeSlotsAdv"></div>
+      <label class="vme-l">Kernel command line<input type="text" id="vmeCmd" autocomplete="off" spellcheck="false"></label>
+      <label class="vme-l">Network relay (empty = no network)<input type="text" id="vmeRelay" autocomplete="off" spellcheck="false" placeholder="wss://…"></label>
+      <label class="vme-c"><input type="checkbox" id="vmeAcpi"> ACPI (experimental)</label>
+    </details>
+    <div class="vme-acts"><button type="button" id="vmeCancel">Cancel</button><button type="button" class="btn-primary" id="vmeSave">Save</button></div>
+  </div>
+</div>
+
 <!-- Holds the vault open while Editors is using a Files unlock of its own. -->
 <div id="editorsSession" style="display:none" aria-hidden="true"></div>
 
@@ -6080,7 +6158,7 @@ function _ssRun(root, info, raw, tokens){
     'googokeFiles','googokeMostVisited','googokeNotes','googokeNotesData','googokeNotesMeta','googokeSettings',
     'googokeTopNav','mediaMetadata','webappsMetadata','googokeViewerHistory','googokeAlarmsMeta',
     'googokeTasksData','googokeTasksMeta','googokeInfoData','googokeInfoMeta',
-    'googokeDrives','googokeDefaultDrive','googokeNotifs'
+    'googokeDrives','googokeDefaultDrive','googokeNotifs','googokeMachines'
   ]);
   const MAGIC = 'ENC1:';
   // Establish (or fetch) a device key stored in a NON-encrypted slot.
@@ -6329,7 +6407,8 @@ const KeyVault = (function(){
     lockUrl:       ['googokeViewerHistory'],
     lockTasks:     ['googokeTasksData','googokeTasksMeta'],
     lockInfo:      ['googokeInfoData','googokeInfoMeta'],
-    lockEditors:   ['googokeEditorsRecent']
+    lockEditors:   ['googokeEditorsRecent'],
+    lockMachines:  ['googokeMachines']
   };
   const raw = () => window._googokeCrypto;
 
@@ -6849,7 +6928,7 @@ const DEFAULT_SETTINGS = {
   themeMode: 'dark', menuPassword: '', usePasskey: false, passkeyCredentialId: null,
   lockHistory: false, lockBookmarks: false, lockSettings: false, lockReminders: false,
   lockMedia: false, lockWebApps: false, lockFiles: false, lockRSS: false, lockUrl: false, lockNotes: false,
-  lockTasks: false, lockClock: false, lockInfo: false, lockEditors: false,
+  lockTasks: false, lockClock: false, lockInfo: false, lockEditors: false, lockMachines: false,
   // ── Editors / redaction / open-with ──
   redactLocked: true,        // draw names from a locked Files section as redactions
   redactKeepChars: 3,        // how many trailing characters of a file name stay readable
@@ -7164,6 +7243,7 @@ function closeModal(id) {
   unlockedModals.delete(id);
   if (id === 'photoModal') { try{ releaseFilesHere(); }catch{} try{ Albums.close(); }catch{} }
   if (id === 'webAppModal') { try{ WebApps.reset(); }catch{} }
+  if (id === 'machinesModal') { try{ Machines.onClose(); releaseFilesHere(); }catch{} }
   // The floating search bar is a child of <body>, not of the modal, so closing
   // the modal used to leave it stranded on the home screen — and because it
   // outlived its target it kept typing into a hidden input. It belongs to
@@ -7188,7 +7268,7 @@ function closeModal(id) {
     settingsModal:'settingsPasswordInput', historyModal:'historyPasswordInput',
     bookmarksModal:'bookmarksPasswordInput', reminderModal:'reminderPasswordInput',
     rssModal:'rssPasswordInput', urlModal:'urlPasswordInput', notesModal:'notesPasswordInput',
-    tasksModal:'tasksPasswordInput', infoModal:'infoPasswordInput', editorsModal:'editorsPasswordInput' };
+    tasksModal:'tasksPasswordInput', infoModal:'infoPasswordInput', editorsModal:'editorsPasswordInput', machinesModal:'vmPasswordInput' };
   if (map[id]) { const inp = document.getElementById(map[id]); if (inp) inp.value = ''; }
 }
 function closeAllModals() {
@@ -7198,6 +7278,7 @@ function closeAllModals() {
     if(unlockedModals.has(m.id)){ try{ _purgeSectionData(m.id); }catch{} unlockedModals.delete(m.id); }
   });
   _modalStack = [];
+  try{ Machines.onClose(); }catch{}
   try{ releaseFilesHere(); }catch{}
   try{ Albums.close(); }catch{}
   // Editors are full-screen overlays that live outside .modal-overlay, so
@@ -7342,20 +7423,20 @@ const MODAL_LOCKS = {
   historyModal: 'lockHistory', bookmarksModal: 'lockBookmarks', settingsModal: 'lockSettings',
   reminderModal: 'lockReminders', photoModal: 'lockMedia', webAppModal: 'lockWebApps',
   filesModal: 'lockFiles', rssModal: 'lockRSS', urlModal: 'lockUrl', notesModal: 'lockNotes',
-  tasksModal: 'lockTasks', clockModal: 'lockClock', infoModal: 'lockInfo', editorsModal: 'lockEditors'
+  tasksModal: 'lockTasks', clockModal: 'lockClock', infoModal: 'lockInfo', editorsModal: 'lockEditors', machinesModal: 'lockMachines'
 };
 const MODAL_SCREENS = {
   photoModal:'photoPasswordScreen', webAppModal:'webAppPasswordScreen', filesModal:'filesPasswordScreen',
   settingsModal:'settingsPasswordScreen', historyModal:'historyPasswordScreen',
   bookmarksModal:'bookmarksPasswordScreen', reminderModal:'reminderPasswordScreen',
   rssModal:'rssPasswordScreen', urlModal:'urlPasswordScreen', notesModal:'notesPasswordScreen',
-  tasksModal:'tasksPasswordScreen', clockModal:'clockPasswordScreen', infoModal:'infoPasswordScreen', editorsModal:'editorsPasswordScreen'
+  tasksModal:'tasksPasswordScreen', clockModal:'clockPasswordScreen', infoModal:'infoPasswordScreen', editorsModal:'editorsPasswordScreen', machinesModal:'vmPasswordScreen'
 };
 const MODAL_CONTENTS = {
   photoModal:'photoContent', webAppModal:'webAppContent', filesModal:'filesContent',
   settingsModal:'settingsContent', historyModal:'historyContent', bookmarksModal:'bookmarksContent',
   reminderModal:'reminderContent', rssModal:'rssContent', urlModal:'urlContent', notesModal:'notesContent',
-  tasksModal:'tasksContent', clockModal:'clockContent', infoModal:'infoContent', editorsModal:'editorsContent'
+  tasksModal:'tasksContent', clockModal:'clockContent', infoModal:'infoContent', editorsModal:'editorsContent', machinesModal:'vmContent'
 };
 
 function openLockedModal(modalId) {
@@ -7428,6 +7509,7 @@ function onModalContentOpen(modalId) {
   if (modalId === 'tasksModal') { treeSelReset('tasks'); _tasksQuery=''; const q=document.getElementById('tasksSearchInput'); if(q) q.value=''; renderTasksApp(); }
   if (modalId === 'clockModal') { switchClockTab(_clockTab); }
   if (modalId === 'editorsModal') { try{ Editors.onOpen(); }catch(e){ console.warn('[editors]', e); } }
+  if (modalId === 'machinesModal') { try{ Machines.onOpen(); }catch(e){ console.warn('[machines]', e); } }
   if (modalId === 'urlModal') { renderUrlModal(); const q=document.getElementById('urlModalSearchInput'); if(q) q.value=''; const inp=document.getElementById('urlQuickInput'); if(inp){ inp.value=''; setTimeout(()=>{ try{ inp.focus(); }catch{} }, 100); } }
 }
 
@@ -7448,7 +7530,7 @@ async function verifyPassword(modalId) {
     settingsModal:'settingsPasswordInput', historyModal:'historyPasswordInput',
     bookmarksModal:'bookmarksPasswordInput', reminderModal:'reminderPasswordInput',
     rssModal:'rssPasswordInput', urlModal:'urlPasswordInput', notesModal:'notesPasswordInput',
-    tasksModal:'tasksPasswordInput', clockModal:'clockPasswordInput', infoModal:'infoPasswordInput', editorsModal:'editorsPasswordInput' };
+    tasksModal:'tasksPasswordInput', clockModal:'clockPasswordInput', infoModal:'infoPasswordInput', editorsModal:'editorsPasswordInput', machinesModal:'vmPasswordInput' };
   const inp = document.getElementById(map[modalId]);
   const pw = inp ? inp.value : '';
   const ok = await Secure.attempt('master', pw, { input: inp, base: 'Incorrect password' });
@@ -7478,7 +7560,8 @@ const SECTION_RAM = {
   tasksModal:     ['tasksData','tasksMeta'],
   infoModal:      ['infoData','infoMeta'],
   clockModal:     ['alarms'],
-  editorsModal:   []
+  editorsModal:   [],
+  machinesModal:  []
 };
 function _reloadSectionData(modalId){
   const load = {
@@ -7646,7 +7729,8 @@ const SECTION_PURGE_HOOKS = {
       try{ Editors.onFilesLocked(); }catch(e){ console.warn('[editors files-lock]', e); }
     }
   ],
-  editorsModal: [() => { try{ Editors.onLock(); }catch{} }]
+  editorsModal: [() => { try{ Editors.onLock(); }catch{} }],
+  machinesModal: [() => { try{ Machines.onLock(); }catch(e){ console.warn('[machines lock]', e); } }]
 };
 const SECTION_PURGE_ANY = [
   // A stream token is the right to read a file over a URL that survives the
@@ -7738,7 +7822,7 @@ const PwGuard = (function(){
   const GATE_IDS = ['photoPasswordInput', 'webAppPasswordInput', 'filesPasswordInput', 'settingsPasswordInput',
                     'historyPasswordInput', 'bookmarksPasswordInput', 'reminderPasswordInput', 'rssPasswordInput',
                     'urlPasswordInput', 'notesPasswordInput', 'tasksPasswordInput', 'clockPasswordInput',
-                    'infoPasswordInput', 'editorsPasswordInput', 'notePasswordPopupInput', 'verifyActionInput', 'clearPwInput',
+                    'infoPasswordInput', 'editorsPasswordInput', 'vmPasswordInput', 'notePasswordPopupInput', 'verifyActionInput', 'clearPwInput',
                     'currentPasswordInput', 'noteLockVerifyInput', 'tasksPinInput', 'recoveryUnlockInput'];
 
   // Held now, before anything can be reassigned.
@@ -8882,7 +8966,7 @@ async function confirmClearMasterPassword(){
   }
   settings.menuPassword='';
   const h=document.getElementById('menuPassword'); if(h) h.value='';
-  ['lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles','lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors'].forEach(id=>{
+  ['lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles','lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors','lockMachines'].forEach(id=>{
     settings[id]=false; const el=document.getElementById(id); if(el) el.checked=false;
   });
   const la=document.getElementById('lockAll'); if(la) la.checked=false;
@@ -8907,7 +8991,7 @@ function updateMasterPwStatus(){
   }
   const rec=document.getElementById('newRecoveryBtn'); if(rec) rec.style.display=settings.menuPassword?'':'none';
 }
-const LOCK_KEYS=['lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles','lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors'];
+const LOCK_KEYS=['lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles','lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors','lockMachines'];
 function refreshLockAllState(){
   const all=LOCK_KEYS.every(k=>{const el=document.getElementById(k); return el && el.checked;});
   const any=LOCK_KEYS.some(k=>{const el=document.getElementById(k); return el && el.checked;});
@@ -9044,7 +9128,7 @@ function attachSettingsListeners() {
     });
   }
   // Lock checkbox enforcement
-  ['lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles','lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors'].forEach(id => {
+  ['lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles','lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors','lockMachines'].forEach(id => {
     const cb = document.getElementById(id);
     if (!cb || cb._lockListenerAttached) return;
     cb._lockListenerAttached = true;
@@ -9190,7 +9274,7 @@ async function authenticateVerifyActionPasskey(){
    they are, whatever a reset or a file says. */
 const SECURITY_SETTING_KEYS = ['menuPassword','tasksWidgetPin','usePasskey','passkeyCredentialId',
   'lockHistory','lockBookmarks','lockSettings','lockReminders','lockMedia','lockWebApps','lockFiles',
-  'lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors'];
+  'lockRSS','lockUrl','lockNotes','lockTasks','lockClock','lockInfo','lockEditors','lockMachines'];
 // Secrets are never written to a file someone might email or sync.
 const NEVER_EXPORTED_KEYS = ['menuPassword','tasksWidgetPin','passkeyCredentialId'];
 function _withCurrentSecurity(next){
@@ -22404,6 +22488,8 @@ async function clearAllStorage(){
   // Saved drive access codes live in their own database, so "delete everything"
   // has to reach them too — otherwise the codes outlive the wipe.
   await dropDb('GoogokeDriveKeys');
+  try{ await Machines.closeStore(); }catch{}
+  await dropDb('googokeMachines');
   try{ localStorage.clear(); }catch{}
   location.reload();
 }
@@ -30395,7 +30481,8 @@ const TOP_NAV_BTN_CATALOG = {
   tasks:     {label:'Tasks',     handler:'openTasksModal'},
   info:      {label:'InfoBase', handler:'openInfoModal'},
   clock:     {label:'Clock',     handler:'openClockModal'},
-  editors:   {label:'Editors',   handler:'openEditorsModal'}
+  editors:   {label:'Editors',   handler:'openEditorsModal'},
+  machines:  {label:'Machines',  handler:'openMachinesModal'}
 };
 // Handler map — direct-modal openers
 function _openLockedOrPlain(id){ if(typeof openLockedModal==='function') return openLockedModal(id); return openModal(id); }
@@ -30403,6 +30490,7 @@ function openMediaModal(){ closeAllModals(); _openLockedOrPlain('photoModal'); }
 function openWebAppModal(){ closeAllModals(); _openLockedOrPlain('webAppModal'); }
 function openFilesModal(){ closeAllModals(); _openLockedOrPlain('filesModal'); }
 function openEditorsModal(){ closeAllModals(); _openLockedOrPlain('editorsModal'); }
+function openMachinesModal(){ closeAllModals(); _openLockedOrPlain('machinesModal'); }
 function openSettingsModal(){ closeAllModals(); _openLockedOrPlain('settingsModal'); }
 function openHistoryModal(){ closeAllModals(); _openLockedOrPlain('historyModal'); }
 function openBookmarksModalDirect(){ closeAllModals(); _openLockedOrPlain('bookmarksModal'); }
@@ -30540,7 +30628,8 @@ const FS_MODAL_INPUTS = {
   bookmarksModal:'bookmarksSearchInput',
   rssModal:'rssSearchInput',
   tasksModal:'tasksSearchInput',
-  infoModal:'infoSearchInput'
+  infoModal:'infoSearchInput',
+  machinesModal:'vmSearchInput'
 };
 const FS_PLACEHOLDERS = {
   photoModal:'Search media...',
@@ -30551,7 +30640,8 @@ const FS_PLACEHOLDERS = {
   bookmarksModal:'Search bookmarks...',
   rssModal:'Search articles...',
   tasksModal:'Search tasks...',
-  infoModal:'Search files...'
+  infoModal:'Search files...',
+  machinesModal:'Search machines...'
 };
 let _floatingSearchTarget = null; // {modalId, inputId}
 let _floatingSyncing = false;
@@ -54674,6 +54764,1303 @@ const DriveOffload = (function(){
            get drive(){ return driveId(); } };
 })();
 window.DriveOffload = DriveOffload;
+</script>
+
+<style id="machinesStyle">
+#machinesModal .modal-content-area{max-width:1000px;width:100%}
+#machinesModal .media-searchrow{display:flex;align-items:center;gap:8px;width:100%;max-width:var(--bar-w);margin:14px auto;box-sizing:border-box}
+#machinesModal .media-searchrow .search-bar-wrapper{flex:1 1 auto;min-width:0;margin:0;max-width:none;width:auto;padding:0}
+#machinesModal .media-searchrow .search-input{width:100%;margin:0;box-sizing:border-box}
+#machinesModal .media-searchrow .files-icon-btn{flex:0 0 42px;width:42px;height:42px;aspect-ratio:auto;min-width:0;padding:0}
+#machinesModal .media-searchrow .files-icon-btn svg{width:20px;height:20px}
+body.float-search #machinesModal .media-searchrow{justify-content:flex-end}
+#vmSelectBtn{position:relative}
+#vmSelCount{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:var(--accent-bg);color:#fff;font-size:11px;line-height:17px;text-align:center}
+#vmSelCount[hidden]{display:none}
+#vmList{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0 0 80px;text-align:left}
+.vm-card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:rgba(255,255,255,.07);cursor:pointer;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .16s}
+.vm-card:hover{background:rgba(255,255,255,.12)}
+.vm-card.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.vm-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vm-ic{flex:0 0 46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#3b4a63;color:#fff}
+.vm-ic svg{width:26px;height:26px}
+.os-linux .vm-ic{background:#8a6a12}.os-dos .vm-ic{background:#1e5a8a}.os-kolibri .vm-ic{background:#1f7a55}.os-bsd .vm-ic{background:#8a2f2f}.os-windows .vm-ic{background:#2b579a}
+.vm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.vm-name,.vm-sub{overflow-wrap:anywhere}
+.vm-name{font-weight:600}
+.vm-sub{font-size:.8em;opacity:.65}
+.vm-run-tag{display:flex;align-items:center;gap:6px;font-size:.78em;color:#6ee787}
+.vm-run-tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
+#vmList .vm-more{flex:0 0 34px;width:34px;height:34px;padding:0;min-width:0;border-radius:50%;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#vmList .vm-more:hover{background:rgba(255,255,255,.14)}
+#vmList .vm-more svg{width:20px;height:20px}
+.vm-empty{grid-column:1/-1;text-align:center;opacity:.6;padding:40px 16px}
+body.light-mode .vm-card{background:rgba(0,0,0,.05)}
+body.light-mode .vm-card:hover{background:rgba(0,0,0,.09)}
+body.light-mode .vm-run-tag{color:#17803a}
+
+/* ── a machine's screen ── */
+#machinesModal.vm-open{overflow:hidden!important}
+#machinesModal.vm-open>.close-btn,#machinesModal.vm-open>.modal-search-toggle{display:none!important}
+#vmRun{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#05070b;color:#e9eef6;text-align:left;overscroll-behavior:none}
+#vmRun[hidden],#vmKbd[hidden],#vmTabs[hidden]{display:none!important}
+/* Locked: the password screen is all there is to see. */
+#machinesModal:has(#vmPasswordScreen[style*="block"]) #vmRun{display:none!important}
+.vm-bar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#111826;padding-top:max(6px,env(safe-area-inset-top))}
+.vm-bar button{flex:0 0 38px;width:38px;height:38px;min-width:0;padding:0;border-radius:10px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vm-bar button:hover{background:rgba(255,255,255,.12)}
+.vm-bar button.on{background:var(--accent-bg);color:#fff}
+.vm-bar button:disabled{opacity:.35}
+.vm-bar svg{width:21px;height:21px}
+.vm-head{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;padding-left:4px}
+.vm-head b,.vm-head small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* Narrow phones: smaller buttons so the name fits; full screen (and, narrower still, pause) live in the menu. */
+@media (max-width:440px){.vm-bar{gap:2px;padding-left:4px;padding-right:4px}.vm-bar button{flex-basis:34px;width:34px}#vmRun #vmFullBtn{display:none}.vm-head b{font-size:14px}}
+@media (max-width:359px){#vmRun #vmPauseBtn{display:none}}
+.vm-head small{opacity:.6;font-size:12px}
+#vmTabs{display:flex;gap:6px;overflow-x:auto;padding:0 8px 6px;background:#111826}
+#vmTabs button{flex:0 0 auto;max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:6px 12px;font-size:12.5px;border-radius:8px;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+#vmTabs button.on{background:var(--accent-bg);color:#fff}
+#vmStage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;background:#000;touch-action:none;outline:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.vm-screen{position:absolute;inset:0;overflow:hidden}
+.vm-screen[hidden]{display:none}
+.vm-fit{position:absolute;left:50%;top:50%;width:max-content;transform:translate(-50%,-50%);transform-origin:center;color:#ccc}
+.vm-fit canvas{display:block;image-rendering:pixelated}
+/* The emulator draws text in 14px rows, which shaves the tails off g, y, p and _ in many monospace fonts. */
+.vm-fit>div,.vm-fit>div *{line-height:17px!important}
+.vm-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,88%);padding:16px;border-radius:14px;background:rgba(20,28,42,.95);display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;font-size:14px}
+.vm-note[hidden]{display:none}
+.vm-note i{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.vm-note i b{display:block;height:100%;background:var(--accent);transition:width .15s}
+.vm-note button{padding:9px 18px;border-radius:9px;background:var(--accent-bg);color:#fff;cursor:pointer}
+.vm-note button[hidden]{display:none}
+
+/* ── the on-screen keyboard ── */
+#vmKbd{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:6px 4px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:#111826;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.vk-row{display:flex;gap:4px;width:100%;max-width:820px;margin:0 auto}
+#vmKbd button{flex:1 1 0;min-width:0;height:42px;padding:0;border-radius:7px;background:#2a354a;color:#fff;font:500 17px/1 system-ui,sans-serif;overflow:hidden;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vmKbd button.wide{font-size:12px;background:#1f2939}
+#vmKbd button.press{background:#53678c}
+#vmKbd button.latched{background:#2f6fb8}
+#vmKbd button.locked{background:var(--accent-bg);box-shadow:inset 0 -3px 0 #fff}
+@media (max-width:359px){#vmKbd{padding-left:2px;padding-right:2px}.vk-row{gap:2px}#vmKbd button.wide{font-size:10px;letter-spacing:-.3px}}
+/* A phone on its side: every pixel of height goes to the screen. */
+@media (max-height:520px){
+  #vmKbd{gap:2px;padding-top:2px;padding-bottom:max(2px,env(safe-area-inset-bottom))}
+  #vmKbd button{height:23px;font-size:13px;border-radius:5px}
+  #vmKbd button.wide{font-size:11px}
+  .vm-bar{padding-top:max(2px,env(safe-area-inset-top));padding-bottom:2px}
+  .vm-bar button{height:30px}
+  .vm-head{flex-direction:row;align-items:baseline;gap:8px}
+  #vmTabs{padding-bottom:2px}
+  #vmTabs button{padding:3px 10px}
+}
+
+/* ── add / edit ── */
+#vmEditPopup .popup-box{max-width:480px;max-height:90vh;overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:10px}
+#vmEditPopup .popup-box>*{flex-shrink:0}
+#vmEditPopup h3{text-align:center;margin:0 36px}
+.vme-l{display:flex;flex-direction:column;gap:4px;font-size:.82em;opacity:.95;min-width:0}
+#vmEditPopup .vme-l input,#vmEditPopup .vme-l select{width:100%;box-sizing:border-box;margin:0;height:38px;padding:0 10px;border-radius:8px;background:#111826;color:#fff;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.vme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vme-slot{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:6px}
+.vme-slot-t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:.88em}
+.vme-slot-t small{opacity:.6;overflow-wrap:anywhere}
+.vme-slot button{padding:7px 12px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;min-width:0}
+.vme-c{display:flex;align-items:center;gap:8px;font-size:.9em;cursor:pointer}
+#vmeAdv summary{cursor:pointer;font-size:.88em;opacity:.8;margin-bottom:8px}
+#vmeAdv[open]{display:block}
+#vmeAdv>*{margin-bottom:8px}
+.vme-acts{display:flex;justify-content:flex-end;gap:8px}
+.vme-acts button{padding:10px 20px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+</style>
+<script id="machinesScript">
+/* ═══ Machines — a small x86 PC emulator (v86, WebAssembly) ══════════════════
+   Machines boot from built-in images, from files on this device, from a URL, or
+   straight off a drive (read in pieces as the guest asks for them). Writes to a
+   disk never touch the source: they are kept in an overlay on this device.
+
+   The list is in localStorage (sealed with the section's lock); disk images,
+   overlays and saved states are in the IndexedDB "googokeMachines". */
+const Machines = (function(){
+  const LS = 'googokeMachines';
+  const DBNAME = 'googokeMachines';
+  const MB = 1024 * 1024;
+  const V86 = 'https://cdn.jsdelivr.net/npm/v86@0.5.504/build/';
+  const BIOS = 'https://cdn.jsdelivr.net/gh/copy/v86@77214eb3ef647e0558ad79258270e17490cd8c98/bios/';
+  const IMG = 'https://cdn.jsdelivr.net/gh/copy/images@db92d8fd4a53dbd73b8e0588bb4bd8fe37a1975a/';
+  /* Everything fetched is checked against its hash: this is code, and boot code. */
+  const ASSETS = {
+    lib:     { url:V86 + 'libv86.js', size:360387,  sha:'e6d8be189436b9fe9a049f55a497a0ea412d9024114edc672439edb91ea4b690', name:'the emulator' },
+    wasm:    { url:V86 + 'v86.wasm',  size:1980828, sha:'7af0b423215203464604d1c2d53aab7b6117bd0e7c6b6ae90bb0b85097914826', name:'the emulator' },
+    bios:    { url:BIOS + 'seabios.bin', size:131072, sha:'73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98', name:'the BIOS' },
+    vgabios: { url:BIOS + 'vgabios.bin', size:36352,  sha:'a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880', name:'the video BIOS' },
+    linux:   { url:IMG + 'linux.iso',      size:5666816, sha:'b311d065b9acc17e5bf1dd4d12f06e70efaf2f0d8b2c7be3bbbb25076f494885', name:'Linux' },
+    freedos: { url:IMG + 'freedos722.img', size:737280,  sha:'6c7b3c62823d538e20797fecae6dc55d2572455791a573a7de2cdba0b583f6be', name:'FreeDOS' },
+    kolibri: { url:IMG + 'kolibri.img',    size:1474560, sha:'b1b2e83adee123922b948a2f2e12e7f9a997d7df72e3fb18b7e286337192a8dd', name:'KolibriOS' },
+    openbsd: { url:IMG + 'openbsd.img',    size:1474560, sha:'b6d58d55e7433e33da4bae235de885bb740e1d428ee13808898e6e92373f8084', name:'OpenBSD' }
+  };
+  const builtin = (key, slot) => ({ [slot]: { type:'builtin', key, name:key, size:ASSETS[key].size } });
+  const DEFAULTS = [
+    { id:'def-linux',   name:'Linux (Buildroot)', os:'linux',   ram:128, disks:builtin('linux', 'cdrom') },
+    { id:'def-kolibri', name:'KolibriOS',         os:'kolibri', ram:128, disks:builtin('kolibri', 'fda') },
+    { id:'def-freedos', name:'FreeDOS',           os:'dos',     ram:32,  disks:builtin('freedos', 'fda') },
+    { id:'def-openbsd', name:'OpenBSD (install floppy)', os:'bsd', ram:64, disks:builtin('openbsd', 'fda') }
+  ];
+  const SLOTS = [
+    { k:'cdrom',  label:'CD-ROM (ISO)' },
+    { k:'hda',    label:'Hard disk 1', hd:true },
+    { k:'hdb',    label:'Hard disk 2', hd:true },
+    { k:'fda',    label:'Floppy' },
+    { k:'bzimage', label:'Linux kernel (bzImage)', adv:true },
+    { k:'initrd',  label:'Initial ramdisk', adv:true }
+  ];
+  const OS_LABEL = { linux:'Linux', dos:'DOS', kolibri:'KolibriOS', bsd:'BSD', windows:'Windows', custom:'PC' };
+  const IC = {
+    pc:'M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z',
+    play:'M8 5v14l11-7z', pause:'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+    power:'M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0 1 19 12c0 3.87-3.13 7-7 7A6.995 6.995 0 0 1 7.58 6.58L6.17 5.17A8.932 8.932 0 0 0 3 12a9 9 0 0 0 18 0c0-2.74-1.23-5.18-3.17-6.83z',
+    back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+    kbd:'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
+    full:'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z',
+    more:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
+    check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'
+  };
+  const svg = d => `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${d}"/></svg>`;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const size = n => n >= 1024 * MB ? (n / (1024 * MB)).toFixed(1) + ' GB' : n >= MB ? (n / MB).toFixed(1) + ' MB' : Math.ceil((n || 0) / 1024) + ' KB';
+  const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const toast = (m, t) => { try{ showToast(m, t); }catch{} };
+  const sure = o => confirmAction(o);
+  const touch = () => matchMedia('(pointer:coarse)').matches;
+
+  /* ── storage ───────────────────────────────────────────────────────────── */
+  let dbp = null;
+  function idb(){
+    if(!dbp) dbp = new Promise((res, rej) => {
+      const r = indexedDB.open(DBNAME, 1);
+      r.onupgradeneeded = () => ['blobs', 'cache', 'blocks', 'states'].forEach(n => r.result.createObjectStore(n));
+      r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbp = null; }; d.onclose = () => { dbp = null; }; res(d); };
+      r.onerror = () => { dbp = null; rej(r.error); };
+    });
+    return dbp;
+  }
+  async function tx(store, mode, fn){
+    const d = await idb();
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode); let out;
+      const rq = fn(t.objectStore(store));
+      if(rq) rq.onsuccess = () => { out = rq.result; };
+      t.oncomplete = () => res(out);
+      t.onerror = t.onabort = () => rej(t.error || new Error('This device refused to store that'));
+    });
+  }
+  const dbGet = (s, k) => tx(s, 'readonly', o => o.get(k));
+  const dbPut = (s, k, v) => tx(s, 'readwrite', o => { o.put(v, k); });
+  const dbDel = (s, k) => tx(s, 'readwrite', o => { o.delete(k); });
+  const dbKeys = s => tx(s, 'readonly', o => o.getAllKeys());
+  const span = owner => IDBKeyRange.bound([owner, 0], [owner, Number.MAX_SAFE_INTEGER]);
+  const dropBlocks = owner => tx('blocks', 'readwrite', o => { o.delete(span(owner)); });
+
+  let store = null;           // {list, seeded} — null while locked or not read yet
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function load(){
+    let raw = null;
+    try{ raw = localStorage.getItem(LS); }catch{}
+    // Stored but unreadable (sealed by the lock) is not "nothing stored": never write over it.
+    try{ if(raw == null && window._googokeCrypto.rawGet(LS) != null){ store = null; return false; } }catch{}
+    let v = null;
+    try{ v = raw ? JSON.parse(raw) : null; }catch{ store = null; return false; }
+    store = v && Array.isArray(v.list) ? v : { list:[] };
+    if(!store.seeded){ store.seeded = 1; addDefaults(); }
+    return true;
+  }
+  function save(){
+    if(!store) return false;
+    try{ localStorage.setItem(LS, JSON.stringify(store)); return true; }
+    catch(e){ toast('Could not save the machine list', 'error'); return false; }
+  }
+  function addDefaults(){
+    let n = 0;
+    DEFAULTS.forEach(d => {
+      if(store.list.some(m => m.id === d.id)) return;
+      store.list.push(Object.assign({ vram:8, boot:0, keep:true, created:Date.now() + n }, clone(d)));
+      n++;
+    });
+    save(); return n;
+  }
+  const byId = id => store && store.list.find(m => m.id === id);
+
+  // Imported images and overlays nobody points at any more.
+  async function collect(){
+    if(!store) return;
+    const used = new Set();
+    store.list.concat([...sessions.values()].map(s => s.m), draft ? [draft] : [])
+      .forEach(m => Object.values(m.disks || {}).forEach(d => d && d.blob && used.add(d.blob)));
+    try{ for(const k of await dbKeys('blobs')) if(!used.has(k)) await dbDel('blobs', k); }catch(e){ console.warn('[machines gc]', e); }
+  }
+
+  /* ── downloads ─────────────────────────────────────────────────────────── */
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  async function asset(key, onProgress){
+    const a = ASSETS[key];
+    const have = await dbGet('cache', key).catch(() => null);
+    if(have && have.sha === a.sha) return have.data;
+    let res;
+    try{ res = await fetch(a.url, { credentials:'omit' }); }catch{ throw new Error('Could not download ' + a.name + ' — check the connection'); }
+    if(!res.ok) throw new Error('Could not download ' + a.name + ' (' + res.status + ')');
+    const parts = []; let got = 0;
+    if(res.body && res.body.getReader){
+      const r = res.body.getReader();
+      for(;;){ const { done, value } = await r.read(); if(done) break; parts.push(value); got += value.length; onProgress && onProgress(Math.min(1, got / a.size), a.name); }
+    } else parts.push(new Uint8Array(await res.arrayBuffer()));
+    const data = await new Blob(parts).arrayBuffer();
+    if(hex(await crypto.subtle.digest('SHA-256', data)) !== a.sha) throw new Error(a.name + ' did not arrive intact — nothing was run');
+    await dbPut('cache', key, { sha:a.sha, data }).catch(() => {});
+    return data;
+  }
+  let libp = null;
+  function library(onProgress){
+    if(window.V86) return Promise.resolve();
+    if(!libp) libp = (async () => {
+      const code = await asset('lib', onProgress);
+      const url = URL.createObjectURL(new Blob([code], { type:'text/javascript' }));
+      try{
+        await new Promise((res, rej) => {
+          const s = document.createElement('script'); s.src = url;
+          s.onload = res; s.onerror = () => rej(new Error('The emulator could not start'));
+          document.head.appendChild(s);
+        });
+      } finally { URL.revokeObjectURL(url); }
+      if(!window.V86) throw new Error('The emulator could not start');
+    })().catch(e => { libp = null; throw e; });
+    return libp;
+  }
+
+  /* ── disks ─────────────────────────────────────────────────────────────── */
+  // A reader gives bytes of the source image: read(off, len) → Uint8Array (short at the end is fine).
+  const blobReader = blob => ({ size:blob.size, read: async (off, len) => new Uint8Array(await blob.slice(off, off + len).arrayBuffer()) });
+  const zeroReader = n => ({ size:n, zero:true, read: async () => new Uint8Array(0) });
+  // Remote images are read in chunks and the recent ones kept.
+  function chunked(total, CH, max, fetchChunk){
+    const cache = new Map(), busy = new Map();
+    function chunk(i){
+      const hit = cache.get(i);
+      if(hit){ cache.delete(i); cache.set(i, hit); return Promise.resolve(hit); }
+      let p = busy.get(i);
+      if(!p){
+        const want = Math.min(CH, total - i * CH);
+        p = fetchChunk(i * CH, want).then(u => {
+          busy.delete(i);
+          if(u.length < want) throw new Error('The read came up short');
+          cache.set(i, u);
+          while(cache.size > max) cache.delete(cache.keys().next().value);
+          return u;
+        }, e => { busy.delete(i); throw e; });
+        busy.set(i, p);
+      }
+      return p;
+    }
+    return { size:total, async read(off, len){
+      const end = Math.min(total, off + len), out = new Uint8Array(Math.max(0, end - off));
+      for(let i = Math.floor(off / CH); i * CH < end; i++){
+        const u = await chunk(i), at = i * CH, a = Math.max(off, at), b = Math.min(end, at + u.length);
+        out.set(u.subarray(a - at, b - at), a - off);
+      }
+      return out;
+    } };
+  }
+  function urlReader(url, total){
+    let whole = null;
+    return chunked(total, 256 * 1024, 256, async (off, len) => {
+      if(whole) return whole.subarray(off, off + len);
+      const res = await fetch(url, { headers:{ Range:`bytes=${off}-${off + len - 1}` }, credentials:'omit' });
+      if(res.status === 206) return new Uint8Array(await res.arrayBuffer());
+      if(res.status === 200){ whole = new Uint8Array(await res.arrayBuffer()); return whole.subarray(off, off + len); }
+      throw new Error('The server answered ' + res.status);
+    });
+  }
+  function driveReader(drive, node, total){
+    return chunked(total, 512 * 1024, 128, (off, len) => new Promise((resolve, reject) => {
+      const out = new Uint8Array(len); let got = 0;
+      P2PDrives.openRead(drive, node, {
+        off, len,
+        onChunk:(buf, at) => { const u = new Uint8Array(buf, at || 0); const n = Math.min(u.length, len - got); out.set(u.subarray(0, n), got); got += n; },
+        onEnd:() => resolve(out.subarray(0, got)),
+        onError:reject
+      });
+    }));
+  }
+
+  /* What v86 sees: get / set / load, plus the state hooks. Written data lives in 4 KB
+     blocks over the source, so a source is never changed. */
+  const BS = 4096;
+  class Disk {
+    constructor(reader, o){
+      this.r = reader; this.owner = o.owner || ''; this.persist = !!o.persist; this.fail = o.fail;
+      this.byteLength = Math.ceil(reader.size / o.sector) * o.sector;
+      this.over = new Map(); this.dirty = new Set(); this.q = Promise.resolve(); this.writing = 0;
+    }
+    async open(){
+      if(!this.persist) return;
+      const [keys, vals] = await Promise.all([
+        tx('blocks', 'readonly', o => o.getAllKeys(span(this.owner))),
+        tx('blocks', 'readonly', o => o.getAll(span(this.owner)))
+      ]);
+      keys.forEach((k, i) => this.over.set(k[1], vals[i]));
+    }
+    load(){ this.onload && this.onload({}); }
+    // A read that fails waits for the person to say "try again": the guest must not get wrong bytes.
+    async base(off, len){
+      for(;;){
+        try{ return await this.r.read(off, len); }
+        catch(e){ await this.fail(e); }
+      }
+    }
+    covered(off, len){
+      for(let b = Math.floor(off / BS); b * BS < off + len; b++) if(!this.over.has(b)) return false;
+      return true;
+    }
+    patch(out, off){
+      for(let b = Math.floor(off / BS); b * BS < off + out.length; b++){
+        const blk = this.over.get(b); if(!blk) continue;
+        const at = b * BS, a = Math.max(off, at), z = Math.min(off + out.length, at + BS);
+        out.set(blk.subarray(a - at, z - at), a - off);
+      }
+      return out;
+    }
+    get(off, len, cb){
+      if(!this.writing && (this.r.zero || this.covered(off, len))){ cb(this.patch(new Uint8Array(len), off)); return; }
+      this.q.then(async () => {
+        const out = new Uint8Array(len);
+        if(!this.r.zero && !this.covered(off, len)) out.set((await this.base(off, len)).subarray(0, len));
+        cb(this.patch(out, off));
+      }).catch(e => console.warn('[machines read]', e));
+    }
+    set(off, data, cb){
+      const copy = data.slice();
+      this.writing++;
+      this.q = this.q.then(async () => {
+        for(let b = Math.floor(off / BS); b * BS < off + copy.length; b++){
+          const at = b * BS, a = Math.max(off, at), z = Math.min(off + copy.length, at + BS);
+          let blk = this.over.get(b);
+          if(!blk){
+            blk = new Uint8Array(BS);
+            if(z - a < BS && !this.r.zero) blk.set((await this.base(at, BS)).subarray(0, BS));
+            this.over.set(b, blk);
+          }
+          blk.set(copy.subarray(a - off, z - off), a - at);
+          if(this.persist) this.dirty.add(b);
+        }
+        this.writing--; cb();
+      }).catch(e => { this.writing--; console.warn('[machines write]', e); });
+    }
+    // The partition table is asked for twice: fetched at start-up, then read back at once to size the disk.
+    get_and_cache(off, len, cb){ this.get(off, len, data => { if(off === 0) this.head = data.slice(); cb(data); }); }
+    get_from_cache(off, len){
+      if(!this.writing && (this.r.zero || this.covered(off, len))) return this.patch(new Uint8Array(len), off);
+      if(off === 0 && this.head && this.head.length >= len) return this.patch(this.head.slice(0, len), 0);
+    }
+    get_buffer(cb){ cb(); }
+    get_state(){ return [[...this.over]]; }
+    set_state(s){
+      this.over = new Map(s[0].map(([i, b]) => [i, b.slice()]));
+      this.dirty = new Set(this.persist ? this.over.keys() : []);
+      this.rewrite = this.persist;
+    }
+    async flush(){
+      if(!this.persist || (!this.dirty.size && !this.rewrite)) return;
+      const ids = [...this.dirty]; this.dirty.clear();
+      const rewrite = this.rewrite; this.rewrite = false;
+      try{
+        await tx('blocks', 'readwrite', o => {
+          if(rewrite) o.delete(span(this.owner));
+          ids.forEach(i => o.put(this.over.get(i), [this.owner, i]));
+        });
+      }catch(e){ ids.forEach(i => this.dirty.add(i)); if(rewrite) this.rewrite = true; throw e; }
+    }
+    // The whole disk as it is now, as a Blob, without holding it all in memory twice.
+    async image(onProgress){
+      const parts = [], STEP = 4 * MB, zero = new Uint8Array(STEP);
+      for(let off = 0; off < this.byteLength; off += STEP){
+        const len = Math.min(STEP, this.byteLength - off);
+        let dirty = false;
+        for(let b = off / BS; b * BS < off + len; b++) if(this.over.has(b)){ dirty = true; break; }
+        if(!dirty && this.r.zero) parts.push(new Blob([zero.subarray(0, len)]));
+        else {
+          const out = new Uint8Array(len);
+          if(!this.r.zero) out.set((await this.r.read(off, len)).subarray(0, len));
+          parts.push(new Blob([this.patch(out, off)]));
+        }
+        onProgress && onProgress(Math.min(1, (off + len) / this.byteLength));
+      }
+      return new Blob(parts, { type:'application/octet-stream' });
+    }
+  }
+
+  async function sourceReader(src, onProgress){
+    if(src.type === 'builtin') return blobReader(new Blob([await asset(src.key, onProgress)]));
+    if(src.type === 'blank') return zeroReader(src.size);
+    if(src.type === 'file'){
+      const b = await dbGet('blobs', src.blob);
+      if(!b) throw new Error('"' + src.name + '" is no longer on this device — choose it again');
+      return blobReader(b);
+    }
+    if(src.type === 'url') return urlReader(src.url, src.size);
+    if(src.type === 'drive') return driveReader(src.drive, src.node, src.size);
+    throw new Error('Unknown disk source');
+  }
+  const usesDrive = m => Object.values(m.disks || {}).some(d => d && d.type === 'drive');
+  const driveName = id => { try{ const d = (P2PDrives.list() || []).find(x => x.id === id); return d ? d.label : 'a drive'; }catch{ return 'a drive'; } };
+
+  /* ── sessions (machines that are switched on) ──────────────────────────── */
+  const sessions = new Map();
+  let shown = '';               // id of the machine whose screen is up
+
+  async function start(id, o){
+    o = o || {};
+    if(!store) return;
+    let s = sessions.get(id);
+    if(s){ if(!o.quiet) show(id); if(s.state === 'paused') resume(s); return; }
+    const m = byId(id); if(!m) return;
+    if(typeof WebAssembly !== 'object') return toast('This browser cannot run WebAssembly', 'error');
+    if(!Object.values(m.disks || {}).some(Boolean)){ toast('Give "' + m.name + '" a disk to boot from', 'warn'); edit(id); return; }
+    let fromState = null;
+    const st = await dbGet('states', id).catch(() => null);
+    if(st && !o.fresh){
+      const r = await Ask.open({ title:m.name, ok:'Start', lead:'A state was saved ' + new Date(st.at).toLocaleString() + '. Resuming it also puts the disks back to how they were then.',
+        fields:[{ key:'how', type:'select', value:'resume', options:[{ value:'resume', label:'Resume the saved state' }, { value:'fresh', label:'Boot fresh' }] }] });
+      if(!r) return;
+      if(r.how === 'resume') fromState = st;
+    }
+    if(usesDrive(m) && !(await unlockFilesHere('Files is locked. Unlock it to run a machine whose disk is on a drive.'))) return;
+    if(sessions.has(id)) return;
+    const el = document.createElement('div'); el.className = 'vm-screen'; el.hidden = true;
+    el.innerHTML = '<div class="vm-fit"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas></div><div class="vm-note"><span></span><i><b></b></i><button type="button" hidden>Try again</button></div>';
+    $('vmStage').appendChild(el);
+    s = { id, m:clone(m), el, emu:null, disks:{}, state:'loading', dead:false, retry:[] };
+    sessions.set(id, s);
+    fitter.observe(el.querySelector('.vm-fit'));
+    m.used = Date.now(); save();
+    if(!o.quiet) show(id);
+    renderList(); paintRun();
+    const note = (text, p) => setNote(s, text, p);
+    try{
+      note('Getting the emulator…', 0);
+      const prog = (p, name) => note('Downloading ' + name + '…', p);
+      await library(prog);
+      const [wasm, bios, vga] = [await asset('wasm', prog), await asset('bios', prog), await asset('vgabios', prog)];
+      const opts = {
+        wasm_fn: async imports => {
+          try{ return (await WebAssembly.instantiate(wasm, imports)).instance.exports; }
+          catch(e){ fatal(s, e); throw e; }
+        },
+        memory_size: s.m.ram * MB, vga_memory_size: (s.m.vram || 8) * MB,
+        bios:{ buffer:bios.slice(0) }, vga_bios:{ buffer:vga.slice(0) },
+        screen_container: el.querySelector('.vm-fit'),
+        disable_keyboard:true, disable_mouse:true, disable_speaker:!s.m.sound,
+        acpi:!!s.m.acpi, boot_order:s.m.boot || 0, autostart:false
+      };
+      if(s.m.relay) opts.net_device = { type:'ne2k', relay_url:s.m.relay };
+      if(s.m.cmdline) opts.cmdline = s.m.cmdline;
+      for(const slot of SLOTS){
+        const src = s.m.disks[slot.k]; if(!src) continue;
+        note('Opening ' + slot.label + '…', 0);
+        const reader = await sourceReader(src, prog);
+        if(slot.k === 'fda' || slot.adv){
+          if(reader.size > 64 * MB) throw new Error(slot.label + ' is too large to load whole');
+          opts[slot.k] = { buffer: (await reader.read(0, reader.size)).slice().buffer };
+          continue;
+        }
+        const disk = new Disk(reader, {
+          owner:id + '|' + slot.k, persist:!!(slot.hd && s.m.keep), sector:slot.hd ? 512 : 2048,
+          fail: e => readFailed(s, src, e)
+        });
+        await disk.open();
+        s.disks[slot.k] = disk; opts[slot.k] = disk;
+      }
+      if(s.dead) return;
+      note('Starting…', 1);
+      const emu = new window.V86(opts);
+      s.emu = emu;
+      await new Promise((res, rej) => { s.abort = rej; emu.add_listener('emulator-loaded', res); });
+      s.abort = null;
+      if(s.dead){ destroy(s); return; }
+      if(fromState) await emu.restore_state((await fromState.blob.arrayBuffer()));
+      if(s.held){ s.state = 'paused'; }
+      else { await emu.run(); s.state = 'running'; }
+      note('');
+      fit(); paintRun(); renderList();
+    }catch(e){
+      if(s.dead) return;
+      console.warn('[machines]', e);
+      fatal(s, e);
+    }
+  }
+  function fatal(s, e){
+    if(s.dead) return;
+    s.state = 'error';
+    setNote(s, (e && e.message) || 'The machine could not start');
+    paintRun(); renderList();
+  }
+  function setNote(s, text, p){
+    const n = s.el.querySelector('.vm-note');
+    n.hidden = !text;
+    n.querySelector('span').textContent = text || '';
+    const bar = n.querySelector('i'); bar.style.display = p == null ? 'none' : '';
+    bar.firstChild.style.width = Math.round((p || 0) * 100) + '%';
+    n.querySelector('button').hidden = true;
+  }
+  function readFailed(s, src, e){
+    return new Promise((res, rej) => {
+      if(s.dead) return;
+      setNote(s, 'Could not read ' + (src.type === 'drive' ? '"' + src.name + '" from ' + driveName(src.drive) : '"' + src.name + '"') + ' — ' + ((e && e.message) || 'failed'));
+      if(shown !== s.id) toast(s.m.name + ': a disk could not be read', 'warn');
+      s.retry.push(res);
+      const b = s.el.querySelector('.vm-note button'); b.hidden = false;
+      b.onclick = async () => {
+        if(src.type === 'drive' && !(await unlockFilesHere('Unlock Files to reach the drive again.'))) return;
+        setNote(s, ''); s.retry.splice(0).forEach(f => f());
+      };
+    });
+  }
+  async function resume(s){
+    s.held = false;
+    if(!s.emu || s.state !== 'paused') return;
+    if(usesDrive(s.m) && !(await unlockFilesHere('Unlock Files to carry on: this machine reads from a drive.'))) return;
+    s.state = 'running'; await s.emu.run(); paintRun(); renderList();
+  }
+  async function pause(s){
+    if(s.state === 'loading'){ s.held = true; return; }
+    if(!s.emu || s.state !== 'running') return;
+    s.state = 'paused'; releaseKeys(); await s.emu.stop();
+    flush(s); paintRun(); renderList();
+  }
+  const flush = s => Promise.all(Object.values(s.disks).map(d => d.q.then(() => d.flush()))).catch(e => {
+    console.warn('[machines flush]', e); toast(s.m.name + ': disk changes could not be stored (is this device full?)', 'error');
+  });
+  setInterval(() => sessions.forEach(s => { if(s.state === 'running') flush(s); }), 2500);
+  async function destroy(s){
+    const e = s.emu; s.emu = null;
+    if(e) try{ await e.destroy(); }catch(err){ console.warn('[machines destroy]', err); }
+  }
+  async function shut(id){
+    const s = sessions.get(id); if(!s) return;
+    s.dead = true; sessions.delete(id);
+    releaseKeys(); fitter.unobserve(s.el.querySelector('.vm-fit'));
+    if(s.emu) try{ await s.emu.stop(); }catch{}
+    await flush(s);
+    if(!s.abort) await destroy(s);
+    s.el.remove();
+    if(shown === id){ const next = [...sessions.keys()].pop(); if(next) show(next); else hideRun(); }
+    renderList(); paintRun();
+  }
+  async function askShut(ids){
+    const on = ids.filter(i => sessions.has(i)); if(!on.length) return;
+    const one = sessions.get(on[0]).m;
+    const ok = await sure({ title:on.length > 1 ? `Switch off ${on.length} machines?` : `Switch off “${one.name}”?`,
+      message:'Anything only in memory is lost. Hard disk changes are kept when “Keep disk changes” is on.', confirmLabel:'Switch off', danger:true });
+    if(ok) for(const i of on) await shut(i);
+  }
+
+  /* ── the screen ────────────────────────────────────────────────────────── */
+  const fitter = new ResizeObserver(() => fit());
+  function fit(){
+    const s = sessions.get(shown); if(!s) return;
+    const f = s.el.querySelector('.vm-fit'), W = s.el.clientWidth, H = s.el.clientHeight;
+    const w = f.offsetWidth, h = f.offsetHeight;
+    if(!W || !H || !w || !h) return;
+    f.style.transform = `translate(-50%,-50%) scale(${Math.min(3, W / w, H / h)})`;
+  }
+  const runOpen = () => !$('vmRun').hidden;
+  function show(id){
+    shown = id;
+    $('vmRun').hidden = false; $('machinesModal').classList.add('vm-open');
+    sessions.forEach(s => { s.el.hidden = s.id !== id; });
+    if(touch() && !kbdChosen) kbdOn = true;
+    paintKbd(); paintRun(); requestAnimationFrame(fit);
+    $('vmStage').focus({ preventScroll:true });
+  }
+  function hideRun(){
+    releaseKeys();
+    if(document.pointerLockElement) document.exitPointerLock();
+    if(document.fullscreenElement === $('vmRun')) document.exitFullscreen().catch(() => {});
+    $('vmRun').hidden = true; $('machinesModal').classList.remove('vm-open'); shown = '';
+    renderList();
+  }
+  function paintRun(){
+    const s = sessions.get(shown); if(!s) return;
+    $('vmTitle').textContent = s.m.name;
+    $('vmState').textContent = { loading:'Starting', running:'Running', paused:'Paused', error:'Stopped' }[s.state];
+    $('vmPauseBtn').innerHTML = svg(s.state === 'paused' ? IC.play : IC.pause);
+    $('vmPauseBtn').title = s.state === 'paused' ? 'Resume' : 'Pause';
+    $('vmPauseBtn').disabled = s.state === 'loading' || s.state === 'error';
+    const tabs = $('vmTabs'); tabs.hidden = sessions.size < 2; tabs.innerHTML = '';
+    sessions.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = x.m.name;
+      b.className = x.id === shown ? 'on' : ''; b.onclick = () => show(x.id); tabs.appendChild(b);
+    });
+  }
+  const current = () => sessions.get(shown);
+  const live = () => { const s = current(); return s && s.emu && s.state === 'running' ? s : null; };
+
+  /* ── keyboard ──────────────────────────────────────────────────────────── */
+  // PC scancodes (set 1); 0xE0xx are the extended keys.
+  const SC = { Escape:1, Digit1:2, Digit2:3, Digit3:4, Digit4:5, Digit5:6, Digit6:7, Digit7:8, Digit8:9, Digit9:10, Digit0:11, Minus:12, Equal:13, Backspace:14, Tab:15,
+    KeyQ:16, KeyW:17, KeyE:18, KeyR:19, KeyT:20, KeyY:21, KeyU:22, KeyI:23, KeyO:24, KeyP:25, BracketLeft:26, BracketRight:27, Enter:28, ControlLeft:29,
+    KeyA:30, KeyS:31, KeyD:32, KeyF:33, KeyG:34, KeyH:35, KeyJ:36, KeyK:37, KeyL:38, Semicolon:39, Quote:40, Backquote:41, ShiftLeft:42, Backslash:43,
+    KeyZ:44, KeyX:45, KeyC:46, KeyV:47, KeyB:48, KeyN:49, KeyM:50, Comma:51, Period:52, Slash:53, ShiftRight:54, NumpadMultiply:55, AltLeft:56, Space:57, CapsLock:58,
+    F1:59, F2:60, F3:61, F4:62, F5:63, F6:64, F7:65, F8:66, F9:67, F10:68, NumLock:69, ScrollLock:70, Numpad7:71, Numpad8:72, Numpad9:73, NumpadSubtract:74,
+    Numpad4:75, Numpad5:76, Numpad6:77, NumpadAdd:78, Numpad1:79, Numpad2:80, Numpad3:81, Numpad0:82, NumpadDecimal:83, IntlBackslash:86, F11:87, F12:88,
+    NumpadEnter:0xE01C, ControlRight:0xE01D, NumpadDivide:0xE035, PrintScreen:0xE037, AltRight:0xE038, Home:0xE047, ArrowUp:0xE048, PageUp:0xE049,
+    ArrowLeft:0xE04B, ArrowRight:0xE04D, End:0xE04F, ArrowDown:0xE050, PageDown:0xE051, Insert:0xE052, Delete:0xE053, MetaLeft:0xE05B, MetaRight:0xE05C, ContextMenu:0xE05D };
+  const down = new Set();
+  function key(code, on){
+    const s = live(); const c = SC[code];
+    if(!c || !s) return;
+    if(on) down.add(code); else down.delete(code);
+    const brk = on ? 0 : 0x80;
+    s.emu.keyboard_send_scancodes(c > 0xFF ? [0xE0, (c & 0xFF) | brk] : [c | brk]);
+  }
+  function releaseKeys(){ [...down].forEach(c => key(c, false)); down.clear(); clearSticky(); }
+  function chord(codes){ codes.forEach(c => key(c, true)); [...codes].reverse().forEach(c => key(c, false)); }
+
+  // Physical keyboards: everything typed at a running machine belongs to it.
+  const grabbing = () => store && runOpen() && $('machinesModal').classList.contains('active') && !$('vmRun').closest('[style*="display: none"]')
+    && !document.querySelector('.popup-overlay.open') && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  ['keydown', 'keyup'].forEach(type => window.addEventListener(type, e => {
+    if(!grabbing() || !SC[e.code] || !live()) return;
+    e.preventDefault(); e.stopPropagation();
+    key(e.code, type === 'keydown');
+    window.dispatchEvent(new Event('wheel'));        // typing is activity, for the idle timers
+  }, true));
+  window.addEventListener('blur', () => releaseKeys());
+
+  /* The on-screen keyboard. A key is [code, label, shifted label, width]. */
+  const K = (code, label, up, w) => ({ code, label, up, w:w || 1 });
+  const L = s => [...s].map(c => K('Key' + c.toUpperCase(), c, c.toUpperCase()));
+  const arrows = () => [K('ArrowLeft', '←'), K('ArrowDown', '↓'), K('ArrowUp', '↑'), K('ArrowRight', '→')];
+  const LAYERS = {
+    main:[
+      [K('Escape','Esc'), K('Tab','Tab'), K('ControlLeft','Ctrl'), K('AltLeft','Alt'), K('MetaLeft','Win'), K('Home','Home'), K('End','End'), K('PageUp','PgUp'), K('PageDown','PgDn'), K('Delete','Del')],
+      [...'1234567890'].map((d, i) => K('Digit' + d, d, '!@#$%^&*()'[i])).concat([K('Minus','-','_'), K('Equal','=','+')]),
+      L('qwertyuiop').concat([K('BracketLeft','[','{'), K('BracketRight',']','}')]),
+      L('asdfghjkl').concat([K('Semicolon',';',':'), K('Quote',"'",'"'), K('Enter','Enter', null, 1.8)]),
+      [K('ShiftLeft','Shift', null, 1.6)].concat(L('zxcvbnm'), [K('Comma',',','<'), K('Period','.','>'), K('Slash','/','?'), K('Backspace','⌫', null, 1.6)]),
+      [K('@fn','Fn', null, 1.3), K('Backquote','`','~'), K('Backslash','\\','|'), K('Space','Space', null, 4)].concat(arrows())
+    ],
+    fn:[
+      [1,2,3,4,5,6].map(n => K('F' + n, 'F' + n)),
+      [7,8,9,10,11,12].map(n => K('F' + n, 'F' + n)),
+      [K('Insert','Ins'), K('Home','Home'), K('PageUp','PgUp'), K('Delete','Del'), K('End','End'), K('PageDown','PgDn')],
+      [K('CapsLock','Caps'), K('NumLock','NumLk'), K('ScrollLock','ScrLk'), K('PrintScreen','PrtSc'), K('ContextMenu','Menu'), K('AltRight','AltGr')],
+      [K('@cad','Ctrl Alt Del', null, 2), K('@ctrlc','Ctrl C'), K('@ctrld','Ctrl D'), K('@ctrlz','Ctrl Z'), K('@paste','Paste…', null, 1.4)],
+      [K('@fn','abc', null, 1.3), K('Escape','Esc'), K('Space','Space', null, 3), K('Enter','Enter', null, 1.8)].concat(arrows())
+    ]
+  };
+  const MODS = ['ShiftLeft', 'ControlLeft', 'AltLeft', 'MetaLeft'];
+  let kbdOn = false, kbdChosen = false, layer = 'main';
+  const sticky = new Map();           // code → 1 (next key only) | 2 (locked)
+  const held = new Map();             // pointerId → {code, el, timers, used}
+  function clearSticky(){ sticky.clear(); held.forEach(h => { clearTimeout(h.wait); clearInterval(h.rep); }); held.clear(); paintMods(); }
+  function paintKbd(){
+    const k = $('vmKbd'); k.hidden = !kbdOn;
+    $('vmKbdBtn').classList.toggle('on', kbdOn);
+    if(!kbdOn){ return; }
+    if(k.dataset.layer !== layer){
+      k.dataset.layer = layer;
+      k.innerHTML = LAYERS[layer].map(row => '<div class="vk-row">' + row.map(x =>
+        `<button type="button" tabindex="-1" data-code="${esc(x.code)}" data-label="${esc(x.label)}"${x.up ? ` data-up="${esc(x.up)}"` : ''} style="flex-grow:${x.w}"${x.label.length > 1 ? ' class="wide"' : ''}>${esc(x.label)}</button>`).join('') + '</div>').join('');
+    }
+    paintMods();
+  }
+  function paintMods(){
+    const k = $('vmKbd'); if(!k) return;
+    const shift = sticky.has('ShiftLeft') || down.has('ShiftLeft');
+    k.querySelectorAll('button[data-code]').forEach(b => {
+      const c = b.dataset.code;
+      if(b.dataset.up) b.textContent = shift ? b.dataset.up : b.dataset.label;
+      if(MODS.includes(c)){ b.classList.toggle('latched', sticky.get(c) === 1); b.classList.toggle('locked', sticky.get(c) === 2); }
+    });
+  }
+  function special(c){
+    if(c === '@fn'){ layer = layer === 'main' ? 'fn' : 'main'; paintKbd(); return; }
+    if(c === '@paste') return paste();
+    if(c === '@cad') chord(['ControlLeft', 'AltLeft', 'Delete']);
+    if(c === '@ctrlc') chord(['ControlLeft', 'KeyC']);
+    if(c === '@ctrld') chord(['ControlLeft', 'KeyD']);
+    if(c === '@ctrlz') chord(['ControlLeft', 'KeyZ']);
+  }
+  // Text typed for you, as a US keyboard would send it.
+  const CHARS = (() => {
+    const m = { ' ':['Space'], '\n':['Enter'], '\t':['Tab'] };
+    for(const c of 'abcdefghijklmnopqrstuvwxyz'){ m[c] = ['Key' + c.toUpperCase()]; m[c.toUpperCase()] = ['Key' + c.toUpperCase(), true]; }
+    [...'1234567890'].forEach((d, i) => { m[d] = ['Digit' + d]; m['!@#$%^&*()'[i]] = ['Digit' + d, true]; });
+    [['Minus','-_'],['Equal','=+'],['BracketLeft','[{'],['BracketRight',']}'],['Semicolon',';:'],['Quote','\'"'],['Backquote','`~'],['Backslash','\\|'],['Comma',',<'],['Period','.>'],['Slash','/?']]
+      .forEach(([k, two]) => { m[two[0]] = [k]; m[two[1]] = [k, true]; });
+    return m;
+  })();
+  async function typeText(s, text){
+    const emu = s.emu;
+    releaseKeys();
+    for(const ch of text.replace(/\r\n?/g, '\n')){
+      const k = CHARS[ch]; if(!k) continue;
+      if(s.emu !== emu || s.state !== 'running') return;
+      const c = SC[k[0]], seq = [c, c | 0x80];
+      await emu.keyboard_send_scancodes(k[1] ? [0x2A, ...seq, 0xAA] : seq);
+      await new Promise(r => setTimeout(r, 12));       // the guest's keyboard buffer is small
+    }
+  }
+  async function paste(){
+    const s = live(); if(!s) return;
+    const r = await Ask.open({ title:'Type into the machine', ok:'Type it', fields:[{ key:'t', type:'textarea', rows:5, placeholder:'Text to type (US keyboard)' }] });
+    if(r && r.t) typeText(s, r.t);
+  }
+  function keyDown(e){
+    const b = e.target.closest('button[data-code]'); if(!b) return;
+    e.preventDefault();
+    const code = b.dataset.code;
+    b.classList.add('press');
+    try{ navigator.vibrate && navigator.vibrate(8); }catch{}
+    if(code[0] === '@'){ held.set(e.pointerId, { code, el:b }); return; }
+    held.forEach(h => { if(MODS.includes(h.code)) h.used = true; });
+    if(MODS.includes(code)){
+      const was = sticky.get(code) || 0;
+      held.set(e.pointerId, { code, el:b, was });
+      if(!was) key(code, true);
+      sticky.set(code, was ? (was === 1 ? 2 : 2) : 1);
+      paintMods(); return;
+    }
+    key(code, true);
+    const h = { code, el:b };
+    h.wait = setTimeout(() => { h.rep = setInterval(() => key(code, true), 55); }, 420);
+    held.set(e.pointerId, h);
+  }
+  // Modifiers: tap = the next key, tap again = locked, a third tap = off. Holding one while tapping others works too.
+  function keyUp(e){
+    const h = held.get(e.pointerId); if(!h) return;
+    held.delete(e.pointerId);
+    h.el.classList.remove('press');
+    clearTimeout(h.wait); clearInterval(h.rep);
+    if(h.code[0] === '@'){ if(e.type === 'pointerup') special(h.code); return; }
+    if(MODS.includes(h.code)){
+      if(h.used || h.was === 2 || e.type === 'pointercancel'){ sticky.delete(h.code); key(h.code, false); }
+      paintMods(); return;
+    }
+    key(h.code, false);
+    sticky.forEach((v, m) => {
+      if(v !== 1 || [...held.values()].some(x => x.code === m)) return;
+      sticky.delete(m); key(m, false);
+    });
+    paintMods();
+  }
+
+  /* ── mouse ─────────────────────────────────────────────────────────────── */
+  const send = (name, v) => { const s = live(); if(s) s.emu.bus.send(name, v); };
+  const btn = [false, false, false];
+  const click = () => send('mouse-click', btn.slice());
+  const tap = i => { btn[i] = true; click(); setTimeout(() => { btn[i] = false; click(); }, 40); };
+  // Touch works like a trackpad: slide to move, tap to click, two-finger tap for right click,
+  // two fingers sliding to scroll, hold then slide to drag.
+  const fingers = new Map();
+  let gest = null;
+  function stageDown(e){
+    if(e.target.closest('.vm-note')) return;
+    $('vmStage').focus({ preventScroll:true });
+    if(e.pointerType === 'mouse'){
+      if(!live()) return;
+      if(document.pointerLockElement !== $('vmStage')){ try{ const p = $('vmStage').requestPointerLock(); p && p.catch && p.catch(() => {}); }catch{} return; }
+      btn[e.button] = true; click(); return;
+    }
+    e.preventDefault();
+    fingers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if(fingers.size === 1){
+      gest = { at:performance.now(), moved:0, n:1, drag:false };
+      gest.hold = setTimeout(() => { if(gest && gest.moved < 8 && gest.n === 1){ gest.drag = true; btn[0] = true; click(); try{ navigator.vibrate && navigator.vibrate(20); }catch{} } }, 450);
+    } else if(gest) gest.n = Math.max(gest.n, fingers.size);
+  }
+  function stageMove(e){
+    if(e.pointerType === 'mouse'){
+      if(document.pointerLockElement === $('vmStage')) send('mouse-delta', [e.movementX, -e.movementY]);
+      return;
+    }
+    const f = fingers.get(e.pointerId); if(!f || !gest) return;
+    const dx = e.clientX - f.x, dy = e.clientY - f.y;
+    f.x = e.clientX; f.y = e.clientY;
+    gest.moved += Math.abs(dx) + Math.abs(dy);
+    if(gest.n === 1) send('mouse-delta', [dx * 1.6, -dy * 1.6]);
+    else if(fingers.size > 1){ gest.scroll = (gest.scroll || 0) + dy / 2; if(Math.abs(gest.scroll) > 14){ send('mouse-wheel', [gest.scroll > 0 ? 1 : -1, 0]); gest.scroll = 0; } }
+  }
+  function stageUp(e){
+    if(e.pointerType === 'mouse'){ if(btn[e.button]){ btn[e.button] = false; click(); } return; }
+    if(!fingers.delete(e.pointerId) || fingers.size || !gest) return;
+    clearTimeout(gest.hold);
+    if(gest.drag){ btn[0] = false; click(); }
+    else if(e.type === 'pointerup' && gest.moved < 12 && performance.now() - gest.at < 350) tap(gest.n > 1 ? 2 : 0);
+    gest = null;
+  }
+
+  /* ── machine actions ───────────────────────────────────────────────────── */
+  async function saveState(){
+    const s = current(); if(!s || !s.emu || s.state === 'loading') return;
+    const was = s.state;
+    try{
+      setNote(s, 'Saving the state…', .5);
+      if(was === 'running') await s.emu.stop();
+      await flush(s);
+      const buf = await s.emu.save_state();
+      await dbPut('states', s.id, { at:Date.now(), blob:new Blob([buf]) });
+      toast('State saved (' + size(buf.byteLength) + ')');
+    }catch(e){ console.warn('[machines state]', e); toast('Could not save the state — ' + ((e && e.message) || 'this device may be full'), 'error'); }
+    finally{ setNote(s, ''); if(was === 'running' && s.emu) await s.emu.run(); }
+  }
+  async function restoreState(){
+    const s = current(); if(!s || !s.emu || s.state === 'loading') return;
+    const st = await dbGet('states', s.id);
+    if(!st) return toast('No state has been saved for this machine', 'warn');
+    if(!await sure({ title:'Go back to the saved state?', message:'Saved ' + new Date(st.at).toLocaleString() + '. Memory and disks return to that moment; anything since is lost.', confirmLabel:'Restore', danger:true })) return;
+    try{
+      await s.emu.restore_state(await st.blob.arrayBuffer());
+      if(s.state === 'running') await s.emu.run();
+      flush(s); fit();
+    }catch(e){ console.warn('[machines restore]', e); toast('That state does not fit this machine any more', 'error'); }
+  }
+  function screenshot(){
+    const s = current(); if(!s || !s.emu) return;
+    const img = s.emu.screen_make_screenshot(); if(!img || !img.src) return;
+    download(img.src, s.m.name + '.png');
+  }
+  function download(href, name){
+    const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  // The disk as the machine sees it now, to keep elsewhere: a download, or a file on a drive.
+  async function exportDisk(id, slot, where){
+    const m = byId(id); if(!m) return;
+    const src = m.disks[slot]; if(!src) return;
+    const s = sessions.get(id);
+    const name = m.name.replace(/[\/\\]+/g, '-') + ' ' + slot + (slot === 'cdrom' ? '.iso' : '.img');
+    let ref = null;
+    if(where === 'drive'){
+      ref = await FileDialog.open({ mode:'save', name, title:'Save disk to…' });
+      if(!ref) return;
+    }
+    const wasRunning = s && s.state === 'running';
+    try{
+      if(wasRunning) await pause(s);
+      toast('Preparing the disk…');
+      if(src.type === 'drive' && !(await unlockFilesHere())) return;
+      let disk = s && s.disks[slot];
+      if(!disk){
+        const slotDef = SLOTS.find(x => x.k === slot);
+        disk = new Disk(await sourceReader(src), { owner:id + '|' + slot, persist:!!(slotDef.hd && m.keep), sector:512, fail:e => Promise.reject(e) });
+        await disk.open();
+      }
+      await disk.q;
+      const blob = await disk.image();
+      if(ref){
+        if(ref.existing) await EditorIO.write(ref.existing, blob); else await EditorIO.create(ref.drive, ref.folderId, ref.name, blob);
+        toast('Saved “' + ref.name + '”');
+      } else {
+        const url = URL.createObjectURL(blob); download(url, name); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+    }catch(e){ console.warn('[machines export]', e); toast((e && e.message) || 'Could not save the disk', 'error'); }
+    finally{ if(wasRunning) resume(s); }
+  }
+  function diskMenu(anchor, id){
+    const m = byId(id); const items = [];
+    SLOTS.filter(x => !x.adv && m.disks[x.k]).forEach(x => items.push({ header:x.label },
+      { label:'Download', action:() => exportDisk(id, x.k, 'download') },
+      { label:'Save to a drive…', action:() => exportDisk(id, x.k, 'drive') }));
+    Menu.show(anchor, items, { right:true });
+  }
+  function runMenu(){
+    const s = current(); if(!s) return;
+    const a = $('vmMoreBtn');
+    Menu.show(a, [
+      s.state === 'loading' || s.state === 'error' ? null : { label:s.state === 'paused' ? 'Resume' : 'Pause', action:() => s.state === 'paused' ? resume(s) : pause(s) },
+      $('vmRun').requestFullscreen ? { label:document.fullscreenElement ? 'Leave full screen' : 'Full screen', action:toggleFull } : null,
+      { label:'Save state', action:saveState }, { label:'Restore saved state', action:restoreState }, { sep:true },
+      { label:'Type text…', action:paste }, { label:'Ctrl + Alt + Del', action:() => chord(['ControlLeft', 'AltLeft', 'Delete']) },
+      { label:'Screenshot', action:screenshot }, { label:'Save a disk…', action:() => setTimeout(() => diskMenu(a, s.id), 0) },
+      { label:'Reset (reboot)', disabled:!s.emu || s.state === 'loading', action:async () => { if(await sure({ title:'Reset the machine?', message:'It reboots at once, like the reset button.', confirmLabel:'Reset', danger:true }) && s.emu){ s.emu.restart(); resume(s); } } },
+      { sep:true }, { label:'Switch off', action:() => askShut([s.id]) }
+    ], { right:true });
+  }
+  function toggleFull(){
+    if(document.fullscreenElement) document.exitFullscreen();
+    else $('vmRun').requestFullscreen?.().catch(() => toast('Full screen is not available here', 'warn'));
+  }
+  async function duplicate(ids){
+    for(const id of ids){
+      const m = byId(id); if(!m) continue;
+      const s = sessions.get(id); if(s) await flush(s);
+      const c = Object.assign(clone(m), { id:uid('vm'), name:m.name + ' copy', created:Date.now(), used:0 });
+      try{
+        for(const slot of ['hda', 'hdb']){
+          if(!c.disks[slot]) continue;
+          const keys = await tx('blocks', 'readonly', o => o.getAllKeys(span(id + '|' + slot)));
+          for(const k of keys) await dbPut('blocks', [c.id + '|' + slot, k[1]], await dbGet('blocks', k));
+        }
+      }catch(e){ toast('Could not copy the disk changes — this device may be full', 'error'); }
+      if(!store) return;
+      store.list.push(c);
+    }
+    save(); cancelSelect();
+  }
+  async function wipe(id){
+    for(const s of SLOTS) await dropBlocks(id + '|' + s.k).catch(() => {});
+    await dbDel('states', id).catch(() => {});
+  }
+  async function remove(ids){
+    const names = ids.map(i => byId(i)).filter(Boolean);
+    if(!names.length) return;
+    if(!await sure({ title:names.length > 1 ? `Delete ${names.length} machines?` : `Delete “${names[0].name}”?`,
+      message:'Its imported images, disk changes and saved state on this device are deleted. Files on your drives stay.', confirmLabel:'Delete', danger:true })) return;
+    for(const id of ids){ await shut(id); await wipe(id); if(!store) return; store.list = store.list.filter(m => m.id !== id); }
+    save(); cancelSelect(); collect();
+  }
+  async function discardChanges(id){
+    if(sessions.has(id)) return toast('Switch the machine off first', 'warn');
+    const m = byId(id);
+    if(!await sure({ title:`Reset the disks of “${m.name}”?`, message:'Every change the machine has written, and its saved state, are deleted. The original images stay.', confirmLabel:'Reset disks', danger:true })) return;
+    await wipe(id); toast('Disks are back to the original'); renderList();
+  }
+
+  /* ── adding and editing ────────────────────────────────────────────────── */
+  let draft = null, draftNew = false;
+  const blank = () => ({ id:uid('vm'), name:'', os:'custom', ram:256, vram:8, boot:0, acpi:false, sound:false, keep:true, relay:'', cmdline:'', disks:{}, created:Date.now() });
+  function guessSlot(name, bytes){
+    if(/\.iso$/i.test(name)) return 'cdrom';
+    if(/bzimage|vmlinuz/i.test(name)) return 'bzimage';
+    return bytes <= 2949120 ? 'fda' : 'hda';
+  }
+  async function importBlob(blob, name){
+    const id = uid('img');
+    try{ await dbPut('blobs', id, blob); }catch{ throw new Error('This device has no room for “' + name + '”'); }
+    try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch{}
+    return { type:'file', blob:id, name, size:blob.size };
+  }
+  // A file chosen in the file dialog: on a drive it stays there and is read as needed; on this device it is copied in.
+  async function fromRef(ref){
+    if(ref.drive !== 'local' && !EditorIO.isLib(ref.drive)){
+      if(!ref.size) throw new Error('“' + ref.name + '” is empty');
+      return { type:'drive', drive:ref.drive, node:ref.id, name:ref.name, size:ref.size };
+    }
+    return importBlob(await EditorIO.readBlob(ref, { max:8192 * MB }), ref.name);
+  }
+  function pickDevice(multiple){
+    return new Promise(res => {
+      const i = document.createElement('input'); i.type = 'file'; i.multiple = !!multiple;
+      i.onchange = () => res([...i.files]); i.oncancel = () => res([]);
+      i.click();
+    });
+  }
+  async function pickDrive(multiple){
+    if(!(await unlockFilesHere('Unlock Files to choose a disk image from a drive.'))) return [];
+    const r = await FileDialog.open({ title:'Choose a disk image', multiple:!!multiple, filters:[{ label:'Disk images', exts:['iso', 'img', 'ima', 'bin', 'raw', 'vhd', 'flp', 'dsk'] }, { label:'All files', exts:'*' }] });
+    return r ? [].concat(r) : [];
+  }
+  function osGuess(n){
+    n = n.toLowerCase();
+    return /linux|ubuntu|debian|alpine|arch|tiny ?core|buildroot|dsl|mint/.test(n) ? 'linux' : /dos/.test(n) ? 'dos' : /kolibri/.test(n) ? 'kolibri' : /bsd/.test(n) ? 'bsd' : /win/.test(n) ? 'windows' : 'custom';
+  }
+  function fromSources(srcs){
+    const m = blank(), first = srcs[0].name;
+    m.name = first.replace(/\.[^.]+$/, ''); m.os = osGuess(first);
+    srcs.forEach(src => {
+      let k = guessSlot(src.name, src.size);
+      if(k === 'hda' && m.disks.hda) k = 'hdb';
+      if(!m.disks[k]) m.disks[k] = src;
+    });
+    openEditor(m, true);
+  }
+  async function addFiles(files){
+    if(!files.length || !store) return;
+    try{ const out = []; for(const f of files.slice(0, 4)) out.push(await importBlob(f, f.name)); fromSources(out); }
+    catch(e){ toast(e.message, 'error'); }
+  }
+  async function addFromDrive(){
+    try{
+      const refs = await pickDrive(true); if(!refs.length) return;
+      const out = []; for(const r of refs.slice(0, 4)) out.push(await fromRef(r));
+      fromSources(out);
+    }catch(e){ toast((e && e.message) || 'Could not use that file', 'error'); }
+  }
+  function addMenu(){
+    if(!store) return;
+    Menu.show($('vmAddBtn'), [
+      { label:'From a disk image…', hint:'device', action:async () => addFiles(await pickDevice(true)) },
+      { label:'From an image on a drive…', action:addFromDrive },
+      { label:'Empty machine…', action:() => { const m = blank(); m.name = 'New machine'; openEditor(m, true); } }
+    ], { right:true });
+  }
+  function edit(id){ const m = byId(id); if(m) openEditor(clone(m), false); }
+  const opt = (list, v) => list.map(([val, label]) => `<option value="${val}"${String(val) === String(v) ? ' selected' : ''}>${label}</option>`).join('');
+  function openEditor(m, isNew){
+    draft = m; draftNew = isNew;
+    $('vmeTitle').textContent = isNew ? 'New machine' : 'Edit machine';
+    $('vmeName').value = m.name;
+    $('vmeOs').innerHTML = opt(Object.entries(OS_LABEL), m.os);
+    $('vmeRam').innerHTML = opt([16, 32, 64, 128, 256, 512, 768, 1024].map(n => [n, n >= 1024 ? '1 GB' : n + ' MB']), m.ram);
+    $('vmeVram').innerHTML = opt([2, 4, 8, 16, 32].map(n => [n, n + ' MB']), m.vram || 8);
+    $('vmeBoot').innerHTML = opt([[0, 'Automatic'], [0x123, 'CD first'], [0x132, 'Hard disk first'], [0x321, 'Floppy first']], m.boot || 0);
+    $('vmeKeep').checked = m.keep !== false; $('vmeAcpi').checked = !!m.acpi; $('vmeSound').checked = !!m.sound;
+    $('vmeRelay').value = m.relay || ''; $('vmeCmd').value = m.cmdline || '';
+    $('vmeAdv').open = !!(m.relay || m.cmdline || m.disks.bzimage || m.disks.initrd || m.acpi);
+    paintSlots();
+    openPopup('vmEditPopup');
+  }
+  const srcText = d => !d ? 'Empty' : d.type === 'blank' ? `New blank disk · ${size(d.size)}` : `${d.type === 'builtin' ? ASSETS[d.key].name + ' (built in)' : d.name} · ${size(d.size)}${d.type === 'drive' ? ' · on ' + driveName(d.drive) : d.type === 'url' ? ' · web' : ''}`;
+  function paintSlots(){
+    ['main', 'adv'].forEach(part => {
+      $(part === 'adv' ? 'vmeSlotsAdv' : 'vmeSlots').innerHTML = SLOTS.filter(s => !!s.adv === (part === 'adv')).map(s => `
+        <div class="vme-slot" data-slot="${s.k}">
+          <div class="vme-slot-t"><span>${s.label}</span><small>${esc(srcText(draft.disks[s.k]))}</small></div>
+          <button type="button" data-a="choose">${draft.disks[s.k] ? 'Change' : 'Choose'}</button>
+          ${draft.disks[s.k] ? '<button type="button" data-a="clear" title="Remove" aria-label="Remove">×</button>' : ''}
+        </div>`).join('');
+    });
+  }
+  function slotMenu(anchor, k){
+    const m = draft, def = SLOTS.find(s => s.k === k);
+    const set = src => { if(draft !== m || !src) return; m.disks[k] = src; m.dirtySlots = (m.dirtySlots || []).concat(k); paintSlots(); };
+    const attempt = fn => async () => { try{ set(await fn()); }catch(e){ toast((e && e.message) || 'Could not use that', 'error'); } };
+    Menu.show(anchor, [
+      { label:'File on this device…', action:attempt(async () => { const [f] = await pickDevice(); return f && importBlob(f, f.name); }) },
+      { label:'File on a drive…', action:attempt(async () => { const [r] = await pickDrive(); return r && fromRef(r); }) },
+      { label:'Web address…', action:attempt(fromUrl) },
+      def.hd ? { label:'New blank disk…', action:attempt(async () => {
+        const v = await Ask.text('New blank disk', '1024', { label:'Size in MB', ok:'Create', type:'number', min:1, max:131072 });
+        const n = Math.round(Number(v));
+        if(v == null) return null;
+        if(!(n >= 1 && n <= 131072)) throw new Error('Give a size between 1 MB and 128 GB');
+        return { type:'blank', name:'blank', size:n * MB };
+      }) } : null,
+      { header:'Built in' },
+      ...['linux', 'kolibri', 'freedos', 'openbsd'].filter(a => (a === 'linux') === (k === 'cdrom') && (k === 'cdrom' || k === 'fda'))
+        .map(a => ({ label:ASSETS[a].name, action:() => set({ type:'builtin', key:a, name:a, size:ASSETS[a].size }) }))
+    ].filter((x, i, a) => x && !(x.header && i === a.length - 1)));
+  }
+  async function fromUrl(){
+    const url = await Ask.text('Image from the web', '', { label:'Address', placeholder:'https://…', ok:'Use', lead:'The server has to allow other sites to read it (CORS).' });
+    if(!url) return null;
+    let u; try{ u = new URL(url.trim()); }catch{ throw new Error('That is not a web address'); }
+    if(!/^https?:$/.test(u.protocol)) throw new Error('Only http and https addresses work');
+    let n = 0;
+    try{ const r = await fetch(u.href, { method:'HEAD', credentials:'omit' }); if(r.ok) n = Number(r.headers.get('content-length')) || 0; }catch{}
+    if(!n) throw new Error('That server does not let this page read the image. Download it, then add it as a file.');
+    return { type:'url', url:u.href, size:n, name:decodeURIComponent(u.pathname.split('/').pop() || u.hostname) };
+  }
+  async function saveEditor(){
+    const m = draft; if(!m || !store) return;
+    m.name = $('vmeName').value.trim() || 'Machine';
+    m.os = $('vmeOs').value; m.ram = +$('vmeRam').value; m.vram = +$('vmeVram').value; m.boot = +$('vmeBoot').value;
+    m.keep = $('vmeKeep').checked; m.acpi = $('vmeAcpi').checked; m.sound = $('vmeSound').checked;
+    m.relay = $('vmeRelay').value.trim(); m.cmdline = $('vmeCmd').value.trim();
+    if(m.relay && !/^(wss?|wisps?):\/\//i.test(m.relay) && m.relay !== 'fetch') return toast('A network relay starts with wss://, ws:// or wisp(s)://', 'warn');
+    const dirty = [...new Set(m.dirtySlots || [])]; delete m.dirtySlots;
+    const old = byId(m.id);
+    // A different image in a slot makes the old changes (and any saved state) meaningless.
+    if(old && dirty.length){ for(const k of dirty) await dropBlocks(m.id + '|' + k).catch(() => {}); }
+    if(old && (dirty.length || old.ram !== m.ram || old.vram !== m.vram)) await dbDel('states', m.id).catch(() => {});
+    if(!store) return;
+    const i = store.list.findIndex(x => x.id === m.id);
+    if(i >= 0) store.list[i] = m; else store.list.push(m);
+    draft = null; save(); closePopup('vmEditPopup'); renderList(); collect();
+    if(sessions.has(m.id)) toast('The changes apply after you switch the machine off and on');
+  }
+  function closeEditor(){ draft = null; closePopup('vmEditPopup'); collect(); }
+
+  /* ── the list ──────────────────────────────────────────────────────────── */
+  let query = '', selMode = false, sortKey = 'created';
+  try{ sortKey = localStorage.getItem('googokeMachinesSort') || 'created'; }catch{}
+  const sel = new Set();
+  const SORTS = { created:['Date added', (a, b) => (a.created || 0) - (b.created || 0)], name:['Name', (a, b) => a.name.localeCompare(b.name, undefined, { numeric:true })], used:['Last used', (a, b) => (b.used || 0) - (a.used || 0)] };
+  const diskSummary = m => SLOTS.filter(s => !s.adv && m.disks[s.k]).map(s => s.k === 'cdrom' ? 'CD' : s.k === 'fda' ? 'Floppy' : 'HDD').join(' + ') || (m.disks.bzimage ? 'Kernel' : 'No disk');
+  const hay = m => [m.name, OS_LABEL[m.os], diskSummary(m), m.ram + ' MB', sessions.has(m.id) ? 'running' : ''].concat(Object.values(m.disks).map(d => d && d.name)).join(' ').toLowerCase();
+  function visible(){
+    if(!store) return [];
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return store.list.filter(m => words.every(w => hay(m).includes(w))).sort(SORTS[sortKey][1]);
+  }
+  function renderList(){
+    const box = $('vmList'); if(!box) return;
+    if(!store){ box.innerHTML = ''; paintDock(); return; }
+    [...sel].forEach(id => { if(!byId(id)) sel.delete(id); });
+    const list = visible();
+    box.innerHTML = list.length ? list.map(m => {
+      const s = sessions.get(m.id), on = sel.has(m.id);
+      return `<div class="vm-card os-${esc(m.os)}${on ? ' sel' : ''}${s ? ' on' : ''}" data-id="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${on}">
+        <span class="vm-ic">${selMode ? (on ? svg(IC.check) : '') : svg(IC.pc)}</span>
+        <span class="vm-main"><span class="vm-name">${esc(m.name)}</span><span class="vm-sub">${esc(OS_LABEL[m.os] || 'PC')} · ${m.ram} MB · ${esc(diskSummary(m))}${usesDrive(m) ? ' · drive' : ''}</span>
+        ${s ? `<span class="vm-run-tag"><i></i>${{ loading:'Starting', running:'Running', paused:'Paused', error:'Stopped' }[s.state]}</span>` : ''}</span>
+        ${selMode ? '' : `<button type="button" class="vm-more" data-a="more" title="More" aria-label="More for ${esc(m.name)}">${svg(IC.more)}</button>`}
+      </div>`;
+    }).join('') : `<div class="vm-empty">${store.list.length ? 'No machine matches that search.' : 'No machines yet. Add one with +.'}</div>`;
+    paintDock();
+  }
+  function paintDock(){
+    const n = sel.size, ids = [...sel];
+    const vis = (id, on) => { const e = $(id); if(e) e.style.display = on ? '' : 'none'; };
+    vis('vmSortBtn', !selMode);
+    vis('vmStartBtn', n > 0); vis('vmStopBtn', ids.some(i => sessions.has(i))); vis('vmDupBtn', n > 0);
+    vis('vmEditBtn', n === 1); vis('vmDelBtn', n > 0); vis('vmCancelBtn', selMode);
+    const c = $('vmSelCount'); if(c){ c.textContent = n || ''; c.hidden = !n; }
+    $('vmAddBtn').classList.toggle('gone', selMode);
+  }
+  function toggle(id){ if(sel.has(id)) sel.delete(id); else sel.add(id); renderList(); }
+  function startSelect(id){ selMode = true; if(id) sel.add(id); renderList(); }
+  function selectAll(){ selMode = true; visible().forEach(m => sel.add(m.id)); renderList(); }
+  function cancelSelect(){ selMode = false; sel.clear(); renderList(); }
+  async function startMany(ids){
+    cancelSelect();
+    if(ids.length > 4 && !await sure({ title:`Start ${ids.length} machines?`, message:'Each one takes its own memory and processor time. This device may slow down badly.', confirmLabel:'Start them all' })) return;
+    ids.forEach((id, i) => start(id, { quiet:i < ids.length - 1 }));
+  }
+  function cardMenu(e, id){
+    const m = byId(id); if(!m) return;
+    const s = sessions.get(id);
+    const at = { x:e.clientX, y:e.clientY };
+    const anchor = { getBoundingClientRect:() => ({ left:at.x, right:at.x, top:at.y, bottom:at.y, width:0, height:0 }), contains:() => false };
+    Menu.show(anchor, [
+      { label:s ? 'Show screen' : 'Start', action:() => start(id) },
+      s ? { label:'Switch off', action:() => askShut([id]) } : { label:'Boot fresh', action:() => start(id, { fresh:true }) },
+      { sep:true },
+      { label:'Edit…', action:() => edit(id) }, { label:'Duplicate', action:() => duplicate([id]) },
+      { label:'Save a disk…', action:() => setTimeout(() => diskMenu(anchor, id), 0) },
+      { label:'Reset disks…', action:() => discardChanges(id) },
+      { label:'Select', action:() => startSelect(id) },
+      { sep:true }, { label:'Delete', action:() => remove([id]) }
+    ]);
+  }
+  function moreMenu(){
+    if(!store) return;
+    Menu.show($('vmMoreListBtn'), [
+      { label:'Select all', action:selectAll },
+      { label:'Switch off all running', disabled:!sessions.size, action:() => askShut([...sessions.keys()]) },
+      { sep:true },
+      { label:'Restore default machines', action:() => { const n = addDefaults(); renderList(); toast(n ? `Added ${n} back` : 'They are all here'); } },
+      { label:'Storage used…', action:async () => {
+        let t = 'Unknown';
+        try{ const e = await navigator.storage.estimate(); t = `${size(e.usage)} of about ${size(e.quota)} used by Googoke as a whole.`; }catch{}
+        Ask.open({ title:'Storage', lead:t + ' Disk images, disk changes and saved states are stored unencrypted on this device.', ok:'OK', fields:[] });
+      } },
+      { label:'Clear downloaded systems', action:async () => { await tx('cache', 'readwrite', o => { o.clear(); }); toast('Downloads cleared — they are fetched again when needed'); } }
+    ], { right:true });
+  }
+  function sortMenu(){
+    Menu.show($('vmSortBtn'), Object.entries(SORTS).map(([k, v]) => ({ label:v[0], checked:sortKey === k, action:() => { sortKey = k; try{ localStorage.setItem('googokeMachinesSort', k); }catch{} renderList(); } })));
+  }
+  function selectMenu(){
+    Menu.show($('vmSelectBtn'), [
+      { label:'Select', action:() => startSelect() }, { label:'Select all', action:selectAll },
+      selMode ? { label:'Cancel selection', action:cancelSelect } : null
+    ]);
+  }
+
+  /* ── wiring ────────────────────────────────────────────────────────────── */
+  function mount(){
+    const list = $('vmList'); if(!list) return;
+    let press = null, pressed = false;
+    list.addEventListener('pointerdown', e => {
+      pressed = false;
+      const c = e.target.closest('.vm-card'); if(!c || e.pointerType === 'mouse' || e.target.closest('.vm-more')) return;
+      const x = e.clientX, y = e.clientY;
+      press = { x, y, t:setTimeout(() => { pressed = true; startSelect(c.dataset.id); try{ navigator.vibrate && navigator.vibrate(15); }catch{} }, 500) };
+    });
+    const drop = () => { if(press){ clearTimeout(press.t); press = null; } };
+    list.addEventListener('pointermove', e => { if(press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 9) drop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => list.addEventListener(t, drop));
+    list.addEventListener('click', e => {
+      const c = e.target.closest('.vm-card'); if(!c) return;
+      if(pressed){ pressed = false; return; }
+      const id = c.dataset.id;
+      if(e.target.closest('[data-a=more]')){ e.stopPropagation(); cardMenu(e, id); return; }
+      if(selMode || e.ctrlKey || e.metaKey){ selMode = true; toggle(id); return; }
+      start(id);
+    });
+    list.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('vm-card')){ e.preventDefault(); e.target.click(); } });
+    list.addEventListener('contextmenu', e => {
+      const c = e.target.closest('.vm-card'); if(!c) return;
+      e.preventDefault();
+      if(e.pointerType === 'touch' || pressed || selMode) return;
+      cardMenu(e, c.dataset.id);
+    });
+    $('vmSearchInput').addEventListener('input', e => { query = e.target.value; renderList(); });
+    const click = (id, fn) => $(id).addEventListener('click', fn);
+    click('vmMoreListBtn', moreMenu); click('vmSortBtn', sortMenu); click('vmSelectBtn', selectMenu); click('vmAddBtn', addMenu);
+    click('vmStartBtn', () => startMany([...sel]));
+    click('vmStopBtn', () => askShut([...sel]));
+    click('vmDupBtn', () => duplicate([...sel]));
+    click('vmEditBtn', () => edit([...sel][0]));
+    click('vmDelBtn', () => remove([...sel]));
+    click('vmCancelBtn', cancelSelect);
+    click('vmBackBtn', hideRun);
+    click('vmPauseBtn', () => { const s = current(); if(s) s.state === 'paused' ? resume(s) : pause(s); });
+    click('vmKbdBtn', () => { kbdOn = !kbdOn; kbdChosen = true; if(!kbdOn) releaseKeys(); paintKbd(); });
+    click('vmFullBtn', toggleFull);
+    click('vmMoreBtn', runMenu);
+    click('vmPowerBtn', () => askShut([shown]));
+    const kbd = $('vmKbd');
+    kbd.addEventListener('pointerdown', keyDown);
+    ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, keyUp));
+    kbd.addEventListener('contextmenu', e => e.preventDefault());
+    const stage = $('vmStage');
+    stage.addEventListener('pointerdown', stageDown);
+    stage.addEventListener('pointermove', stageMove);
+    ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, stageUp));
+    stage.addEventListener('wheel', e => { if(!live()) return; e.preventDefault(); send('mouse-wheel', [e.deltaY > 0 ? -1 : 1, 0]); }, { passive:false });
+    stage.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('pointerlockchange', () => { if(document.pointerLockElement !== stage){ btn.fill(false); click(); } });
+    new ResizeObserver(() => fit()).observe(stage);
+    click('vmeSave', saveEditor); click('vmeCancel', closeEditor); click('vmeClose', closeEditor);
+    $('vmEditPopup').addEventListener('click', e => {
+      const b = e.target.closest('.vme-slot button'); if(!b || !draft) return;
+      const k = b.closest('.vme-slot').dataset.slot;
+      if(b.dataset.a === 'clear'){ delete draft.disks[k]; draft.dirtySlots = (draft.dirtySlots || []).concat(k); paintSlots(); }
+      else slotMenu(b, k);
+    }, true);
+    const modal = $('machinesModal');
+    modal.addEventListener('dragover', e => e.preventDefault());
+    modal.addEventListener('drop', e => { e.preventDefault(); if(store && !runOpen() && !$('vmContent').hidden) addFiles([...(e.dataTransfer?.files || [])]); });
+    window.addEventListener('pagehide', () => sessions.forEach(flush));
+    window.addEventListener('beforeunload', e => { if(sessions.size){ e.preventDefault(); e.returnValue = ''; } });
+  }
+  mount();
+
+  return {
+    // The app has come up, unlocked.
+    onOpen(){
+      if(!load()){ toast('Could not read the machine list — unlock with your password', 'warn'); return; }
+      const q = $('vmSearchInput'); q.value = ''; query = ''; selMode = false; sel.clear();
+      renderList();
+      sessions.forEach(s => { if(s.auto){ s.auto = false; resume(s); } });
+    },
+    // Closed: machines stay switched on but stop running until you come back.
+    onClose(){
+      sessions.forEach(s => { if(s.state === 'running' || s.state === 'loading'){ s.auto = true; pause(s); } });
+      if(runOpen()) hideRun();
+      if(draft) closeEditor();
+    },
+    // Locked: the same, and the list leaves the page.
+    onLock(){
+      this.onClose();
+      store = null; sel.clear(); selMode = false; query = ''; draft = null;
+      const b = $('vmList'); if(b) b.innerHTML = '';
+    },
+    // "Delete all app data"
+    async closeStore(){
+      for(const id of [...sessions.keys()]) await shut(id);
+      try{ (await idb()).close(); }catch{}
+      dbp = null;
+    },
+    start, shut, type:(id, t) => { const s = sessions.get(id); return s && typeText(s, t); }, pause:id => { const s = sessions.get(id); return s && pause(s); },
+    sessions:() => [...sessions.values()].map(s => ({ id:s.id, state:s.state })),
+    _emu:id => (sessions.get(id) || {}).emu
+  };
+})();
+window.Machines = Machines;
 </script>
 
 <script id="mediaDriveHook">
